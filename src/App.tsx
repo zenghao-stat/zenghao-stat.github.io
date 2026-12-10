@@ -51,7 +51,6 @@ const THEMES = {
     bgAlt: 'bg-[#F5F3ED]',
     text: 'text-slate-800',
     textMuted: 'text-slate-500',
-    font: 'font-sans',
     navBg: 'bg-[#FFFCF5]/95',
     border: 'border-slate-200',
     accent: 'text-blue-700',
@@ -70,7 +69,6 @@ const THEMES = {
     bgAlt: 'bg-slate-100',
     text: 'text-slate-900',
     textMuted: 'text-slate-500',
-    font: 'font-sans',
     navBg: 'bg-white/90',
     border: 'border-slate-200',
     accent: 'text-blue-600',
@@ -89,7 +87,6 @@ const THEMES = {
     bgAlt: 'bg-[#EDF3FF]',
     text: 'text-slate-900',
     textMuted: 'text-slate-600',
-    font: 'font-sans',
     navBg: 'bg-[#FFF7EF]/95',
     border: 'border-slate-200',
     accent: 'text-emerald-600',
@@ -108,7 +105,6 @@ const THEMES = {
     bgAlt: 'bg-[#F5F5F5]',
     text: 'text-slate-950',
     textMuted: 'text-slate-700',
-    font: 'font-sans',
     navBg: 'bg-white/90',
     border: 'border-black',
     accent: 'text-yellow-500',
@@ -127,7 +123,6 @@ const THEMES = {
     bgAlt: 'bg-[#E8DCC5]',
     text: 'text-[#25231F]',
     textMuted: 'text-[#5F574C]',
-    font: 'font-sans',
     navBg: 'bg-[#F3EAD7]/90',
     border: 'border-[#B9AA8F]',
     accent: 'text-[#0B56B8]',
@@ -147,7 +142,7 @@ type YearFilter = '2026' | '2025' | '2024' | 'before 2024';
 type AuthorRoleFilter = 'first' | 'corresponding';
 type FontMode = 'sans' | 'serif';
 
-// 字体字族：无衬线模式全站使用 Inter；衬线模式下 font-serif 元素改用系统衬线栈。
+// 页面正文和标题跟随字体模式，显式标记 font-sans 的界面文字使用 Inter。
 const FONT_SANS_STACK = "'Inter', -apple-system, sans-serif";
 const FONT_SERIF_STACK = "ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif";
 const FONT_OPTIONS: { id: FontMode; name: string }[] = [
@@ -203,7 +198,6 @@ const NIGHT_THEMES: Record<ThemeKey, typeof THEMES[ThemeKey]> = {
     bgAlt: 'bg-[#22252D]',
     text: 'text-stone-100',
     textMuted: 'text-stone-400',
-    font: 'font-sans',
     navBg: 'bg-[#171A21]/92',
     border: 'border-stone-700',
     accent: 'text-amber-300',
@@ -222,7 +216,6 @@ const NIGHT_THEMES: Record<ThemeKey, typeof THEMES[ThemeKey]> = {
     bgAlt: 'bg-[#111827]',
     text: 'text-slate-100',
     textMuted: 'text-slate-400',
-    font: 'font-sans',
     navBg: 'bg-[#0B1120]/92',
     border: 'border-slate-700',
     accent: 'text-sky-300',
@@ -241,7 +234,6 @@ const NIGHT_THEMES: Record<ThemeKey, typeof THEMES[ThemeKey]> = {
     bgAlt: 'bg-[#132923]',
     text: 'text-emerald-50',
     textMuted: 'text-emerald-200/70',
-    font: 'font-sans',
     navBg: 'bg-[#0D1F1A]/92',
     border: 'border-emerald-800',
     accent: 'text-teal-300',
@@ -260,7 +252,6 @@ const NIGHT_THEMES: Record<ThemeKey, typeof THEMES[ThemeKey]> = {
     bgAlt: 'bg-[#1B1B1B]',
     text: 'text-zinc-50',
     textMuted: 'text-zinc-300',
-    font: 'font-sans',
     navBg: 'bg-[#111111]/92',
     border: 'border-zinc-500',
     accent: 'text-yellow-300',
@@ -279,7 +270,6 @@ const NIGHT_THEMES: Record<ThemeKey, typeof THEMES[ThemeKey]> = {
     bgAlt: 'bg-[#2C2922]',
     text: 'text-[#F2E7D4]',
     textMuted: 'text-[#C5B79E]',
-    font: 'font-sans',
     navBg: 'bg-[#211F1A]/90',
     border: 'border-[#6C6252]',
     accent: 'text-[#5F9DFF]',
@@ -1047,7 +1037,7 @@ export default function App() {
   );
 
   return (
-    <div className={`min-h-screen ${theme.bg} ${theme.text} ${theme.font} transition-colors duration-500`}>
+    <div className={`min-h-screen ${theme.bg} ${theme.text} transition-colors duration-500`}>
       <style>{RESPONSIVE_FILTER_STYLES}</style>
       {/* 导航栏 - 参考项目的简洁风格 */}
       <nav className={`sticky top-0 z-40 w-full border-b ${theme.border} ${theme.navBg} backdrop-blur-md transition-colors duration-300`}>
@@ -1312,10 +1302,10 @@ export default function App() {
                   </div>
 
                   <div className={`pt-6 border-t ${theme.border}`}>
-                    <h3 className={`text-sm font-semibold ${theme.textMuted} uppercase tracking-wider mb-4 font-sans`}>
+                    <h3 className={`text-sm font-semibold ${theme.textMuted} uppercase tracking-wider mb-4`}>
                       Research Interests
                     </h3>
-                    <div className="space-y-2 font-sans">
+                    <div className="space-y-2">
                       <div className={`text-sm ${theme.textMuted}`}>
                         <span className={`font-semibold ${theme.text}`}>Statistical Machine Learning:</span>{' '}
                         Model Free Predictive Inference, Conformal Prediction, Transfer Learning
@@ -1421,10 +1411,10 @@ export default function App() {
 
                 {/* 研究兴趣标签 */}
                 <div className={`${isZineTheme ? 'basis-full' : ''} pt-6 border-t ${theme.border}`}>
-                  <h3 className={`text-sm font-semibold ${theme.textMuted} uppercase tracking-wider mb-4 font-sans`}>
+                  <h3 className={`text-sm font-semibold ${theme.textMuted} uppercase tracking-wider mb-4`}>
                     Research Interests
                   </h3>
-                  <div className="space-y-2 font-sans">
+                  <div className="space-y-2">
                     <div className={`text-sm ${theme.textMuted}`}>
                       <span className={`font-semibold ${theme.text}`}>Statistical Machine Learning:</span>{' '}
                       Model Free Predictive Inference, Conformal Prediction, Transfer Learning
@@ -2081,7 +2071,7 @@ export default function App() {
             <div className="grid md:grid-cols-2 gap-6">
               {HAO_DATA.services.map((s, i) => (
                 <div key={i} className={`${theme.cardBg} border ${theme.border} p-6 rounded-xl shadow-sm transition-colors duration-300`}>
-                  <h3 className={`font-sans font-bold ${theme.text} mb-4 flex items-center gap-2`}>
+                  <h3 className={`font-bold ${theme.text} mb-4 flex items-center gap-2`}>
                     <Award size={18} className={theme.accent} /> {s.type}
                   </h3>
                   <ul className="space-y-2">
@@ -2178,10 +2168,9 @@ export default function App() {
       {/* 全局样式 */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
-        :root { --font-sans: ${FONT_SANS_STACK}; --font-serif: ${fontMode === 'serif' ? FONT_SERIF_STACK : 'var(--font-sans)'}; }
-        body { font-family: var(--font-sans); }
+        :root { --font-sans: ${FONT_SANS_STACK}; --font-page: ${fontMode === 'serif' ? FONT_SERIF_STACK : 'var(--font-sans)'}; }
+        body, .font-serif { font-family: var(--font-page); }
         .font-sans { font-family: var(--font-sans); }
-        .font-serif { font-family: var(--font-serif); }
         .text-justify-hyphen { text-align: justify; text-justify: inter-word; hyphens: auto; overflow-wrap: anywhere; }
         html { scroll-behavior: smooth; }
       `}</style>
