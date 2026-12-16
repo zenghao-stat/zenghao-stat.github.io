@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "postinstall": "node scripts/install-bin-wrappers.mjs",
     "blog:build": "node scripts/build-blog.mjs",
     "predev": "npm run blog:build",
     "dev": "vite",
