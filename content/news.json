@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026/12",
+    "type": "publication",
+    "content": "3 papers accepted by ICLR 2027.",
+    "publicationIds": [
+      "qiu-llm-provenance-2026",
+      "liao-crbh-2026",
+      "wang-calibsft-2026"
+    ]
+  },
+  {
     "date": "2026/10",
     "type": "career",
     "content": "I joined the School of Mathematical Sciences at the University of Electronic Science and Technology of China (UESTC) as a Lecturer on October 9, 2026."

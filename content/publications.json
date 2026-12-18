@@ -417,7 +417,7 @@
   },
   {
     "id": "qiu-llm-provenance-2026",
-    "title": "Provable model provenance set for large language models",
+    "title": "Provable Model Provenance Set for Large Language Models",
     "authors": "Xiaoqi Qiu, Hao Zeng, Zhiyu Hou, Hongxin Wei",
     "firstAuthors": [
       "Xiaoqi Qiu",
@@ -426,14 +426,15 @@
     "guidedStudents": [
       "Xiaoqi Qiu"
     ],
-    "venue": "Under Review",
-    "type": "Working Paper",
-    "year": "2026",
-    "month": "02",
-    "url": "https://arxiv.org/abs/2602.00772",
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "type": "Conference",
+    "year": "2027",
+    "month": "04",
+    "url": "https://openreview.net/forum?id=Cg9hNQjlg1",
+    "arxiv": "https://arxiv.org/abs/2602.00772",
     "abs": "The growing prevalence of unauthorized model usage and misattribution has increased the need for reliable model provenance analysis. Existing methods often rely on heuristic fingerprint rules without provable error control and may ignore multiple sources. We formalize the model provenance problem with a coverage guarantee at a target confidence level. We propose Model Provenance Set (MPS), a sequential test-and-exclusion method that builds a small set with provable asymptotic guarantees. Experiments show MPS reaches target coverage while limiting unrelated models.",
     "pdf": "/papers/2602.00772.pdf",
-    "selected": false,
+    "selected": true,
     "keywords": [
       "Large Language Models"
     ]
@@ -442,7 +443,7 @@
     "id": "liao-distribution-informed-2026",
     "title": "Distribution-informed Efficient Conformal Prediction for Full Ranking",
     "authors": "Wenbo Liao, Huipeng Huang, Chen Jia, Huajun Xi, Hao Zeng, Hongxin Wei",
-    "venue": "Under Review",
+    "venue": "Preprint",
     "type": "Working Paper",
     "year": "2026",
     "month": "01",
@@ -499,18 +500,33 @@
     "id": "liao-crbh-2026",
     "title": "crBH: Conformal Top-k Selection with False Discovery Rate Control",
     "abs": "Selecting candidates that truly belong to the top-k of a large pool is important in scientific screening and information retrieval, but their outcomes are unavailable at selection time. Existing conformal selection rules address fixed outcome thresholds; top-k membership instead depends on the other items in the test pool. Calibration and test ranks also live on different scales when their pool sizes differ. We formulate inductive top-k selection with false discovery rate (FDR) as its error criterion and propose crBH to address this rank-space mismatch. An exact rank projection supplies calibration-item probabilities of falling outside the test top-k; projected conformal statistics combine these probabilities with trained ranking scores. A null-proportion-adjusted BH step-up rule then selects a score-ordered subset. We characterize the asymptotic FDR and power of crBH and connect its power to the quality and ordering induced by the ranking model. Although the guarantee is asymptotic, controlled and application benchmarks show empirical FDR close to the nominal level at the studied finite sample sizes when the method makes substantial discoveries, while retaining substantial power. For applications requiring an exact finite-sample guarantee, we additionally give a conservative certified variant under joint calibration/test exchangeability.",
-    "authors": "Wenbo Liao, Huipeng Huang, Qingqiao Hu, Hao Zeng, Chen Jia, Guocheng Liao, Hongxin Wei",
+    "authors": "Wenbo Liao, Huipeng Huang, Qingqiao Hu, Hao Zeng, Wenguang Sun, Chen Jia, Guocheng Liao, Hongxin Wei",
     "guidedStudents": [
       "Wenbo Liao",
       "Huipeng Huang"
     ],
-    "venue": "Under Review",
-    "type": "Working Paper",
-    "year": "2026",
-    "month": "05",
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "type": "Conference",
+    "year": "2027",
+    "month": "04",
+    "url": "https://openreview.net/forum?id=G7Tr0y1pyj",
     "selected": false,
     "keywords": [
       "Conformal Prediction"
+    ]
+  },
+  {
+    "id": "wang-calibsft-2026",
+    "title": "On the Pitfalls of Verbalized Confidence Priors for Calibrating Large Reasoning Models",
+    "authors": "Shuoyuan Wang, Beier Luo, Hao Zeng, Chengyao Yu, Songxin Zhang, Zejian Xie, Bingyi Jing, Hongxin Wei",
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "type": "Conference",
+    "year": "2027",
+    "month": "04",
+    "url": "https://openreview.net/forum?id=FBlmC2raHk",
+    "selected": false,
+    "keywords": [
+      "Large Language Models"
     ]
   },
   {

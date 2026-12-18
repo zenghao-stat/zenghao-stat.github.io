@@ -138,7 +138,8 @@ const THEMES = {
 
 type ThemeKey = keyof typeof THEMES;
 type PubType = 'Conference' | 'Journal' | 'Working Paper' | 'Software' | 'Patent';
-type YearFilter = '2026' | '2025' | '2024' | 'before 2024';
+const PUBLICATION_YEARS = ['2027', '2026', '2025', '2024', 'before 2024'] as const;
+type YearFilter = typeof PUBLICATION_YEARS[number];
 type AuthorRoleFilter = 'first' | 'corresponding';
 type FontMode = 'sans' | 'serif';
 
@@ -1736,7 +1737,7 @@ export default function App() {
                     </div>
 
                     <div className="flex flex-wrap gap-2 font-sans items-center justify-end">
-                      {(['2026', '2025', '2024', 'before 2024'] as const).map(year => (
+                      {PUBLICATION_YEARS.map(year => (
                         <button
                           key={year}
                           type="button"
@@ -1882,6 +1883,16 @@ export default function App() {
                               className={`flex items-center gap-1 ${theme.textMuted} hover:${theme.accent} transition-colors`}
                             >
                               <BookOpen size={14} /> Pages
+                            </a>
+                          )}
+                          {pub.arxiv && (
+                            <a
+                              href={pub.arxiv}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`flex items-center gap-1 ${theme.textMuted} hover:${theme.accent} transition-colors`}
+                            >
+                              <ExternalLink size={14} /> arXiv
                             </a>
                           )}
                           {pub.pdf && pub.pdf !== '#' && (
@@ -2156,7 +2167,7 @@ export default function App() {
         <div className={`container mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center text-sm ${theme.textMuted} font-sans`}>
           <div className="text-center md:text-left space-y-1">
             <p>&copy; 2026 Hao Zeng. All rights reserved.</p>
-            <p>Updated at 2026-12-16.</p>
+            <p>Updated at 2026-12-18.</p>
           </div>
           <div className="flex gap-4 mt-4 md:mt-0">
             <a href={HAO_DATA.profile.googleScholar} target="_blank" rel="noopener noreferrer" className={`hover:${theme.text} transition-colors`}>Google Scholar</a>

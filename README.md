@@ -53,17 +53,17 @@ npm run preview -- --host 0.0.0.0 --port 5173
 由 `scripts/update-readme.mjs` 自动生成。
 
 ### 站点结构（从 src/App.tsx 提取）
-- 导航：About(#about) / News(#news) / Research(#research) / Publications(#publications) / Teaching(#teaching) / Seminar(#seminar) / Talks(#talks) / Service(#service)
+- 导航：About(#about) / News(#news) / Research(#research) / Publications(#publications) / Teaching(#teaching) / Seminar(#seminar) / Talks(#talks) / Service(#service) / Awards(#awards)
 - 主题：paper(Paper) / lab(Lab) / mint(Mint) / brutal(Brutal) / zine(Zine)
 - Night 自动切换：19:00–07:00（本地时间）
 - Publications Type：Journal / Conference / Working Paper / Software / Patent
-- Publications Year：2026 / 2025 / 2024 / before 2024
+- Publications Year：2027 / 2026 / 2025 / 2024 / before 2024
 - Publications Topics：Any（并集）/ All（交集）
 
 ### 数据文件（统计条目数）
 - content/profile.json：1 条
-- content/news.json：8 条
-- content/publications.json：28 条
+- content/news.json：9 条
+- content/publications.json：29 条
 - src/blog.json：1 条
 - content/research.json：1 条 (Intro + Areas)
 - src/teaching.json：5 条
@@ -109,7 +109,7 @@ npm run preview -- --host 0.0.0.0 --port 5173
 - title: string
 - summary: string
 - narrative: ResearchNarrativeItem[]
-- imageUrl?: string
+- imageUrl?: ResearchImageSet
 
 #### BlogPost
 - id: string
@@ -138,6 +138,7 @@ npm run preview -- --host 0.0.0.0 --port 5173
 - tag?: string[]
 - keywords?: string[]
 - pdf?: string
+- arxiv?: string
 - code?: string
 - url?: string
 - selected?: boolean
@@ -233,7 +234,7 @@ npm run preview -- --host 0.0.0.0 --port 5173
 - 筛选器：
   - Selected / All 切换（统计数随筛选动态更新）
   - Type：Journal / Conference / Working Paper / Software / Patent
-  - Year：2026 / 2025 / 2024 / before 2024（这是写死的按钮；更早年份会归入 “before 2024”）
+  - Year：按 `PUBLICATION_YEARS` 展示，2024 年以前的论文归入 “before 2024”
   - Topics（由 `keywords` 自动汇总生成）：
     - Any：并集匹配（选中的任意关键词命中即可）
     - All：交集匹配（必须同时包含所有选中关键词）
@@ -346,7 +347,7 @@ npm run preview -- --host 0.0.0.0 --port 5173
 
 - About 区域的座右铭（motto）固定字符串
 - Research Interests 的两行内容固定字符串
-- Publications 的 Year 筛选按钮（2026/2025/2024/before 2024）是写死的
+- Publications 的 Year 筛选按钮由 `PUBLICATION_YEARS` 定义
 - 顶部导航项的顺序与标题（About/News/...）是写死的
 
 ### Profile（`content/profile.json`）与 News（`content/news.json`）

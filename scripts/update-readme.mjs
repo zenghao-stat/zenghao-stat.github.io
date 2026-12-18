@@ -119,7 +119,7 @@ const generateAutoMarkdown = async () => {
   const pkg = JSON.parse(packageText);
   const themes = extractThemes(appText);
   const navItems = extractNavItems(appText);
-  const yearFilters = extractConstStringArrayAt(appText, "(['2026'");
+  const yearFilters = extractConstStringArrayAt(appText, 'const PUBLICATION_YEARS = ');
   const pubTypes = extractConstStringArrayAt(appText, "(['Journal'");
   const nightWindow = extractNightWindow(appText);
 

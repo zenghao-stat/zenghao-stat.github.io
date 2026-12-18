@@ -38,6 +38,10 @@
           "citations": [
             "zhou-semi-supervised-conformal-2025"
           ]
+        },
+        {
+          "text": "We also study conformal selection for ranking problems. We develop methods to select top-k candidates while controlling the false discovery rate.",
+          "citations": ["liao-crbh-2026"]
         }
       ]
     },
@@ -63,9 +67,16 @@
           "citations": [
             "zeng-hypac-cost-efficient-2026",
             "huang-selective-labeling-2025",
-            "liu-high-power-training-2025",
-            "qiu-llm-provenance-2026"
+            "liu-high-power-training-2025"
           ]
+        },
+        {
+          "text": "We study how to trace the origins of large language models with statistical guarantees.",
+          "citations": ["qiu-llm-provenance-2026"]
+        },
+        {
+          "text": "We also investigate how verbalized confidence affects the calibration of large reasoning models.",
+          "citations": ["wang-calibsft-2026"]
         }
       ]
     },

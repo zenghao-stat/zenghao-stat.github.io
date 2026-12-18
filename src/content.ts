@@ -41,6 +41,7 @@ export interface Publication {
   tag?: string[];
   keywords?: string[];
   pdf?: string;
+  arxiv?: string;
   code?: string;
   url?: string; // arxiv 或其他链接
   selected?: boolean;
