@@ -542,5 +542,62 @@
       "Medicine"
     ],
     "abs": "The invention is about medical image analysis and dentistry. It gives a method to fit the basal bone contours of the jaws and to predict their variations among people. Existing methods lack automatic fitting algorithms for basal bone contours and prediction models for population variation. The method works as follows: get CBCT images and take the landmark points of the basal bone contours; use Generalized Procrustes Analysis to align the shapes and normalize their forms; set a 2 mm relative position offset between the upper and lower jaw basal bones; use factor analysis to keep the main factors that explain most of the cumulative variance; use Principal Component Analysis to predict shape changes of the basal bone; make the predicted contours symmetric and smooth; and create clinical reference files. The method automatically fits the bimaxillary basal bone contours and finds the main variation patterns, and the results keep biological symmetry and continuity. It gives a scientific base for judging the boundary of tooth movement and for safety checks in orthodontic treatment."
+  },
+  {
+    "id": "qu-interpretable-evaluation-2026",
+    "title": "An Interpretable and Scalable Framework for Evaluating Large Language Models",
+    "authors": "Xinhao Qu, Qiang Heng, Hao Zeng, Xiaoqian Liu",
+    "venue": "Preprint",
+    "type": "Working Paper",
+    "year": "2026",
+    "month": "05",
+    "url": "https://arxiv.org/abs/2605.07046",
+    "pdf": "https://arxiv.org/pdf/2605.07046",
+    "abs": "We use item response theory to estimate model ability and question difficulty from benchmark results. A sequence of matrix factorization problems makes the method practical for large evaluations.",
+    "selected": false,
+    "keywords": [
+      "Large Language Models"
+    ]
+  },
+  {
+    "id": "qiu-token-ranking-2026",
+    "title": "Inferring Large Language Model Provenance via Token Ranking",
+    "authors": "Xiaoqi Qiu, Hao Zeng, Hongxin Wei",
+    "venue": "Working Paper",
+    "type": "Working Paper",
+    "year": "2026",
+    "selected": false,
+    "keywords": [
+      "Large Language Models"
+    ]
+  },
+  {
+    "id": "liu-cats-2026",
+    "title": "CATS: Power-Optimized Conformal Selection for AI-Text Detection",
+    "authors": "Zhenlong Liu, Wenyu Jiang, Hao Zeng, Weiran Huang, Liyao Xiang, Hongxin Wei",
+    "venue": "Working Paper",
+    "type": "Working Paper",
+    "year": "2026",
+    "selected": false,
+    "keywords": [
+      "Conformal Prediction",
+      "Large Language Models"
+    ]
+  },
+  {
+    "id": "gao-exploring-imbalanced-2025",
+    "title": "Exploring Imbalanced Annotations for Effective In-Context Learning",
+    "authors": "Hongfu Gao, Feipeng Zhang, Hao Zeng, Deyu Meng, Bingyi Jing, Hongxin Wei",
+    "venue": "Preprint",
+    "type": "Working Paper",
+    "year": "2025",
+    "month": "02",
+    "url": "https://arxiv.org/abs/2502.04037",
+    "pdf": "https://arxiv.org/pdf/2502.04037",
+    "abs": "When some classes are rare, examples chosen for in-context learning can favor common classes. We use a balanced subset to measure bias within each class and adjust example scores using both this bias and class frequency.",
+    "selected": false,
+    "keywords": [
+      "Large Language Models"
+    ]
   }
 ]
