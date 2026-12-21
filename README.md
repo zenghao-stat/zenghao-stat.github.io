@@ -54,7 +54,7 @@ npm run preview -- --host 0.0.0.0 --port 5173
 
 ### 站点结构（从 src/App.tsx 提取）
 - 导航：About(#about) / News(#news) / Research(#research) / Publications(#publications) / Teaching(#teaching) / Seminar(#seminar) / Talks(#talks) / Service(#service) / Awards(#awards)
-- 主题：paper(Paper) / lab(Lab) / mint(Mint) / brutal(Brutal) / zine(Zine)
+- 主题：paper(Paper) / lab(Lab) / mint(Mint) / brutal(Brutal) / zine(Zine) / pages(Pages)
 - Night 自动切换：19:00–07:00（本地时间）
 - Publications Type：Journal / Conference / Working Paper / Software / Patent
 - Publications Year：2027 / 2026 / 2025 / 2024 / before 2024
@@ -211,11 +211,9 @@ npm run preview -- --host 0.0.0.0 --port 5173
 
 ### 主题切换（样式）
 
-- 主题：Paper / Lab / Mint / Brutal / Night
-- 交互：
-  - 点击调色板按钮循环切换；桌面端悬停可展开主题列表选择
-  - 会把“偏好的浅色主题”存到浏览器 localStorage（key: `haozeng_theme`）
-  - 夜间模式有“按时间自动切换”：本地时间 19:00–07:00 自动切到 Night；白天回到偏好的浅色主题
+- 点击调色板按钮可循环切换六个主题。桌面端悬停可展开列表。默认主题为 Zine，浏览器在 `haozeng_theme` 中记住上次选择。
+- Pages 沿用 Zine 布局和插图，采用论文页的日夜配色。正文默认使用 Libertinus Serif，导航和控件使用 Libertinus Sans。Pages 字体偏好单独保存在 `haozeng_pages_font`，其余主题共用 `haozeng_font`。
+- 每个主题都提供日间版和夜间版。加载时按本地时间选择，19:00 进入夜间，07:00 恢复日间。点击月亮或太阳可手动切换，保持到下一次时段切换或刷新。
 
 ### About（头像 + 个人信息）
 
@@ -241,7 +239,7 @@ npm run preview -- --host 0.0.0.0 --port 5173
 - 条目效果：
   - 标题：当 `url` 存在且不为 `#` 时，标题变为外链
   - PDF / Code：当 `pdf` / `code` 存在且不为 `#` 时显示按钮
-  - Pages：当 `url` 指向站内 `/pages/` 项目页面时，与 PDF / Code 并列显示独立入口
+  - `url` 指向站内 `/pages/` 项目时，条目右侧显示项目目录下的 `preview.webp`（720 × 300）。点击图片或下方的 Pages 链接均可进入项目页。
   - Abstract：桌面端支持悬停展开；移动端显示 “Abstract” 按钮点开
   - 作者标记（依赖作者名精确匹配）：
     - 署名第一的作者自动显示 †；`firstAuthors` 中显式列出的共同一作也显示 †

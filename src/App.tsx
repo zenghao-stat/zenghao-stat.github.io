@@ -133,7 +133,25 @@ const THEMES = {
     badgeJournal: 'bg-[#396F58] text-white',
     badgePre: 'bg-[#A96F1F] text-white',
     badgeSoft: 'bg-[#574C8B] text-white',
-  }
+  },
+  pages: {
+    id: 'pages',
+    name: 'Pages',
+    bg: 'bg-[#FBFAF7]',
+    bgAlt: 'bg-[#F0F1EE]',
+    text: 'text-[#252B30]',
+    textMuted: 'text-[#626971]',
+    navBg: 'bg-[#FBFAF7]/95',
+    border: 'border-[#D8D9D5]',
+    accent: 'text-[#245C83]',
+    accentBg: 'bg-[#245C83]',
+    cardBg: 'bg-[#FFFEFB]',
+    highlight: 'bg-[#E6EEF2]',
+    badgeConf: 'bg-[#E6EEF2] text-[#245C83]',
+    badgeJournal: 'bg-[#DFECE7] text-[#255B58]',
+    badgePre: 'bg-[#F5E9DF] text-[#944621]',
+    badgeSoft: 'bg-[#E5E6E7] text-[#424B54]',
+  },
 };
 
 type ThemeKey = keyof typeof THEMES;
@@ -143,9 +161,11 @@ type YearFilter = typeof PUBLICATION_YEARS[number];
 type AuthorRoleFilter = 'first' | 'corresponding';
 type FontMode = 'sans' | 'serif';
 
-// 页面正文和标题跟随字体模式，显式标记 font-sans 的界面文字使用 Inter。
+// Pages 沿用论文页的两套字体，独立记忆字体选择。
 const FONT_SANS_STACK = "'Inter', -apple-system, sans-serif";
 const FONT_SERIF_STACK = "ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif";
+const PAGES_SANS_STACK = "'Libertinus Sans', 'Gill Sans', 'Segoe UI', sans-serif";
+const PAGES_SERIF_STACK = "'Libertinus Serif', Charter, 'Iowan Old Style', Georgia, serif";
 const FONT_OPTIONS: { id: FontMode; name: string }[] = [
   { id: 'sans', name: 'Sans Serif' },
   { id: 'serif', name: 'Serif' },
@@ -159,7 +179,45 @@ const PUB_TYPE_LABELS: Record<PubType, string> = {
   Patent: 'Patent',
 };
 
-const RESPONSIVE_FILTER_STYLES = `
+const PUBLICATION_STYLES = `
+  .publication-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: clamp(16px, 1.6vw, 24px);
+    align-items: center;
+  }
+
+  .publication-row h3 { overflow-wrap: anywhere; text-wrap: pretty; }
+  .publication-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; }
+  .publication-venue { overflow-wrap: anywhere; }
+  .publication-actions { justify-self: end; align-self: end; }
+  .publication-preview { display: block; width: 180px; margin: 0 auto 5px; }
+  .publication-links { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 5px 8px; }
+  .publication-with-preview .publication-links { justify-content: space-between; }
+  .publication-with-preview .publication-actions { width: 180px; align-self: center; }
+  .publication-abstract { grid-column: 1 / -1; }
+
+  @media (max-width: 1023px) {
+    .publication-with-preview .publication-actions { width: 148px; font-size: 12px; }
+    .publication-preview { width: 100%; }
+    .publication-with-preview .publication-links { column-gap: 4px; }
+    .publication-with-preview .publication-links a { gap: 2px; }
+    .publication-with-preview .publication-links svg { width: 12px; }
+  }
+
+  @media (max-width: 767px) {
+    .publication-row { column-gap: 12px; }
+    .publication-row h3 { font-size: 17px; line-height: 1.4; }
+    .publication-row:not(.publication-with-preview) { display: block; }
+    .publication-row:not(.publication-with-preview) .publication-links:not(:empty) { margin-top: 5px; }
+    .publication-with-preview .publication-main { display: contents; }
+    .publication-with-preview h3 { grid-column: 1 / -1; }
+    .publication-with-preview .publication-actions { width: clamp(116px, 32vw, 148px); margin-top: 7px; align-self: start; }
+    .publication-with-preview .publication-links a svg { display: none; }
+    .publication-with-preview .publication-links button { margin-left: auto; }
+    .publication-meta { font-size: 13px; gap: 5px 8px; }
+  }
+
   .publication-filter-panel {
     container-type: inline-size;
   }
@@ -282,6 +340,24 @@ const NIGHT_THEMES: Record<ThemeKey, typeof THEMES[ThemeKey]> = {
     badgePre: 'bg-[#A96F1F] text-white',
     badgeSoft: 'bg-[#574C8B] text-white',
   },
+  pages: {
+    id: 'pages',
+    name: 'Pages',
+    bg: 'bg-[#191C1F]',
+    bgAlt: 'bg-[#23292D]',
+    text: 'text-[#E8E7DF]',
+    textMuted: 'text-[#ADB5BA]',
+    navBg: 'bg-[#191C1F]/95',
+    border: 'border-[#3D4447]',
+    accent: 'text-[#8CBEE0]',
+    accentBg: 'bg-[#335F7C]',
+    cardBg: 'bg-[#202529]',
+    highlight: 'bg-[#253742]',
+    badgeConf: 'bg-[#253742] text-[#A7CFEB]',
+    badgeJournal: 'bg-[#223C39] text-[#9DCEC3]',
+    badgePre: 'bg-[#402F26] text-[#E5A480]',
+    badgeSoft: 'bg-[#32383D] text-[#CDD3D6]',
+  },
 };
 
 const TOP_TAG_STYLES: Record<
@@ -338,6 +414,10 @@ const TOP_TAG_STYLES: Record<
       icon: 'text-[#0B56B8]',
     },
   },
+  pages: {
+    ai: { pill: 'border-[#ACC4D2] text-[#245C83]', icon: 'text-[#245C83]' },
+    econometrics: { pill: 'border-[#A8C4BC] text-[#255B58]', icon: 'text-[#255B58]' },
+  },
 };
 
 const NIGHT_TOP_TAG_STYLES: typeof TOP_TAG_STYLES = {
@@ -391,6 +471,10 @@ const NIGHT_TOP_TAG_STYLES: typeof TOP_TAG_STYLES = {
       icon: 'text-[#5F9DFF]',
     },
   },
+  pages: {
+    ai: { pill: 'border-[#476479] text-[#8CBEE0]', icon: 'text-[#8CBEE0]' },
+    econometrics: { pill: 'border-[#43635F] text-[#9DCEC3]', icon: 'text-[#9DCEC3]' },
+  },
 };
 
 type TopVenueRule = {
@@ -441,12 +525,12 @@ export default function App() {
     }
   };
 
-  const loadInitialFontMode = (): FontMode => {
+  const loadInitialFontMode = (key: string, fallback: FontMode): FontMode => {
     try {
-      const stored = window.localStorage.getItem('haozeng_font');
-      return stored === 'serif' || stored === 'sans' ? stored : 'sans';
+      const stored = window.localStorage.getItem(key);
+      return stored === 'serif' || stored === 'sans' ? stored : fallback;
     } catch {
-      return 'sans';
+      return fallback;
     }
   };
 
@@ -454,7 +538,8 @@ export default function App() {
   const [selectedTheme, setSelectedTheme] = useState<ThemeKey>(loadInitialTheme);
   const [isNightTheme, setIsNightTheme] = useState(isNightByTime);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
-  const [fontMode, setFontMode] = useState<FontMode>(loadInitialFontMode);
+  const [standardFont, setStandardFont] = useState(() => loadInitialFontMode('haozeng_font', 'sans'));
+  const [pagesFont, setPagesFont] = useState(() => loadInitialFontMode('haozeng_pages_font', 'serif'));
   const [fontMenuOpen, setFontMenuOpen] = useState(false);
   const [selectedOnly, setSelectedOnly] = useState(true);
   const [activeAuthorRoleFilters, setActiveAuthorRoleFilters] = useState<AuthorRoleFilter[]>([]);
@@ -473,18 +558,23 @@ export default function App() {
 
   const currentTheme = selectedTheme;
   const theme = isNightTheme ? NIGHT_THEMES[selectedTheme] : THEMES[selectedTheme];
-  const isZineTheme = currentTheme === 'zine';
+  const isPages = currentTheme === 'pages';
+  const useZineLayout = currentTheme === 'zine' || isPages;
+  const fontMode = isPages ? pagesFont : standardFont;
+  const setFontMode = isPages ? setPagesFont : setStandardFont;
+  const mainText = isPages ? theme.text : isNightTheme ? 'text-slate-300' : 'text-slate-700';
+  const secondaryText = isPages ? theme.textMuted : isNightTheme ? 'text-slate-300' : 'text-slate-600';
   const lastIsNightRef = useRef(isNightByTime());
 
   useEffect(() => {
-    if (!isZineTheme) return;
+    if (!useZineLayout) return;
 
     Object.values(ZINE_HERO_IMAGES).forEach(src => {
       const image = new Image();
       image.decoding = 'async';
       image.src = src;
     });
-  }, [isZineTheme]);
+  }, [useZineLayout]);
 
   useEffect(() => {
     try {
@@ -496,11 +586,11 @@ export default function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem('haozeng_font', fontMode);
+      window.localStorage.setItem(isPages ? 'haozeng_pages_font' : 'haozeng_font', fontMode);
     } catch {
       // ignore
     }
-  }, [fontMode]);
+  }, [fontMode, isPages]);
 
   useEffect(() => {
     const maybeSwitchTheme = () => {
@@ -560,11 +650,8 @@ export default function App() {
   };
 
   const toggleDayNightTheme = () => {
-    setIsNightTheme(prev => {
-      const next = !prev;
-      lastIsNightRef.current = next;
-      return next;
-    });
+    // 只在跨过日夜分界时自动切换，手动操作不改变计时器记录的时段。
+    setIsNightTheme(prev => !prev);
   };
 
   const cycleTheme = () => {
@@ -809,7 +896,7 @@ export default function App() {
     });
   };
 
-  const abstractPanelClass = isNightTheme
+  const abstractPanelClass = isPages ? theme.bgAlt : isNightTheme
     ? 'bg-slate-900/70'
     : currentTheme === 'brutal'
       ? 'bg-yellow-50'
@@ -818,7 +905,7 @@ export default function App() {
         : currentTheme === 'lab'
           ? 'bg-sky-50/80'
           : 'bg-stone-50';
-  const abstractTextClass = isNightTheme ? 'text-slate-300' : 'text-slate-600';
+  const abstractTextClass = isPages ? theme.text : secondaryText;
 
   const renderTextWithBold = (text: string, lowerCaseFirst = false) => {
     const parts: Array<string | JSX.Element> = [];
@@ -1020,7 +1107,7 @@ export default function App() {
     <div className={`space-y-0 border-l ${theme.border} ml-3`}>
       {talks.map((talk) => (
         <div key={talk.id} className="relative pl-8 pb-8 last:pb-0">
-          <div className={`absolute left-[-5px] top-1.5 h-2.5 w-2.5 rounded-full ${theme.accentBg} ring-4 ${isNightTheme ? 'ring-[#1E293B]' : currentTheme === 'lab' ? 'ring-slate-100' : currentTheme === 'mint' ? 'ring-[#EDF3FF]' : currentTheme === 'brutal' ? 'ring-white' : 'ring-[#F5F3ED]'}`}></div>
+          <div className={`absolute left-[-5px] top-1.5 h-2.5 w-2.5 rounded-full ${theme.accentBg} ring-4 ${isPages ? (isNightTheme ? 'ring-[#191C1F]' : 'ring-[#FBFAF7]') : isNightTheme ? 'ring-[#1E293B]' : currentTheme === 'lab' ? 'ring-slate-100' : currentTheme === 'mint' ? 'ring-[#EDF3FF]' : currentTheme === 'brutal' ? 'ring-white' : 'ring-[#F5F3ED]'}`}></div>
           <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
             <span className={`text-sm font-bold ${theme.textMuted} min-w-[100px] font-sans`}>{talk.date.substring(0, 7)}</span>
             <div>
@@ -1038,8 +1125,8 @@ export default function App() {
   );
 
   return (
-    <div className={`min-h-screen ${theme.bg} ${theme.text} transition-colors duration-500`}>
-      <style>{RESPONSIVE_FILTER_STYLES}</style>
+    <div data-theme={currentTheme} data-mode={isNightTheme ? 'dark' : 'light'} className={`min-h-screen ${theme.bg} ${theme.text} transition-colors duration-500`}>
+      <style>{PUBLICATION_STYLES}</style>
       {/* 导航栏 - 参考项目的简洁风格 */}
       <nav className={`sticky top-0 z-40 w-full border-b ${theme.border} ${theme.navBg} backdrop-blur-md transition-colors duration-300`}>
         <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -1215,10 +1302,10 @@ export default function App() {
 
       <main>
         {/* Hero 区域 - 参考项目的左右布局 */}
-        {isZineTheme ? (
+        {useZineLayout ? (
           <section id="about" className={`relative overflow-hidden border-b ${theme.border} pt-12 pb-16 lg:pt-24 lg:pb-20`}>
             <>
-              <div className="absolute inset-0" aria-hidden="true">
+              <div className="hero-art absolute inset-0" aria-hidden="true">
                 {(Object.entries(ZINE_HERO_IMAGES) as Array<[keyof typeof ZINE_HERO_IMAGES, string]>).map(([mode, src]) => (
                   <img
                     key={mode}
@@ -1234,7 +1321,7 @@ export default function App() {
                 ))}
               </div>
               <div
-                className={`absolute inset-0 ${isNightTheme
+                className={`absolute inset-0 ${isPages ? 'pages-veil' : isNightTheme
                   ? 'bg-gradient-to-r from-[#211F1A]/28 via-[#211F1A]/12 to-transparent'
                   : 'bg-gradient-to-r from-[#F3EAD7]/18 via-[#F3EAD7]/8 to-transparent'
                   }`}
@@ -1268,7 +1355,7 @@ export default function App() {
                   </div>
 
                   <p
-                    className={`max-w-3xl text-base leading-relaxed text-justify-hyphen ${isNightTheme ? 'text-slate-300' : 'text-slate-700'}`}
+                    className={`max-w-3xl text-base leading-relaxed text-justify-hyphen ${mainText}`}
                     dangerouslySetInnerHTML={{
                       __html: HAO_DATA.profile.description.replace(
                         /\*\*(.*?)\*\*/g,
@@ -1319,7 +1406,7 @@ export default function App() {
                   </div>
                 </div>
               </div>
-              <p className={`pointer-events-none absolute bottom-8 right-8 z-10 hidden max-w-md text-right text-sm italic leading-relaxed lg:block ${isNightTheme ? 'text-[#F2E7D4]/35' : 'text-[#25231F]/35'}`}>
+              <p className={`pointer-events-none absolute bottom-8 right-8 z-10 hidden max-w-md text-right text-sm italic leading-relaxed lg:block ${isPages ? theme.textMuted : isNightTheme ? 'text-[#F2E7D4]/35' : 'text-[#25231F]/35'}`}>
                 {STATISTICS_QUOTE}
               </p>
             </>
@@ -1354,28 +1441,28 @@ export default function App() {
                 {/* 信息列 */}
                 <div className="w-full lg:w-2/3 space-y-6">
                   <div>
-                  <h1 className={`${isZineTheme ? 'text-3xl lg:text-4xl' : 'text-4xl lg:text-5xl'} font-bold font-serif ${theme.text} tracking-tight mb-2 flex flex-col gap-1`}>
+                  <h1 className={`${useZineLayout ? 'text-3xl lg:text-4xl' : 'text-4xl lg:text-5xl'} font-bold font-serif ${theme.text} tracking-tight mb-2 flex flex-col gap-1`}>
                     <span>{HAO_DATA.profile.name}</span>
-                    <span className={`${isZineTheme ? 'text-xl lg:text-2xl' : 'text-2xl lg:text-3xl'} font-normal ${theme.textMuted}`}>{HAO_DATA.profile.cnName}</span>
+                    <span className={`${useZineLayout ? 'text-xl lg:text-2xl' : 'text-2xl lg:text-3xl'} font-normal ${theme.textMuted}`}>{HAO_DATA.profile.cnName}</span>
                   </h1>
                   {/* 座右铭 - 弱化颜色 */}
-                  {!isZineTheme && (
+                  {!useZineLayout && (
                     <p className={`text-base italic ${isNightTheme ? 'text-slate-500' : 'text-slate-400'} mb-3`}>
                       {STATISTICS_QUOTE}
                     </p>
                   )}
-                  <p className={`${isZineTheme ? 'text-base sm:text-lg' : 'text-xl'} ${theme.textMuted} flex items-center gap-2`}>
-                    <GraduationCap size={isZineTheme ? 18 : 20} />
+                  <p className={`${useZineLayout ? 'text-base sm:text-lg' : 'text-xl'} ${theme.textMuted} flex items-center gap-2`}>
+                    <GraduationCap size={useZineLayout ? 18 : 20} />
                     {HAO_DATA.profile.title}
                   </p>
-                  <p className={`${isZineTheme ? 'text-sm sm:text-base' : 'text-lg'} ${theme.textMuted} flex items-start gap-2 mt-1`}>
+                  <p className={`${useZineLayout ? 'text-sm sm:text-base' : 'text-lg'} ${theme.textMuted} flex items-start gap-2 mt-1`}>
                     <MapPin size={18} className="mt-0.5 shrink-0" />
                     {HAO_DATA.profile.university}
                   </p>
                 </div>
 
                 <p
-                  className={`${isZineTheme ? 'basis-full text-base max-w-3xl' : 'text-lg max-w-3xl'} leading-relaxed text-justify-hyphen ${isNightTheme ? 'text-slate-300' : 'text-slate-700'}`}
+                  className={`${useZineLayout ? 'basis-full text-base max-w-3xl' : 'text-lg max-w-3xl'} leading-relaxed text-justify-hyphen ${mainText}`}
                   dangerouslySetInnerHTML={{
                     __html: HAO_DATA.profile.description.replace(
                       /\*\*(.*?)\*\*/g,
@@ -1385,7 +1472,7 @@ export default function App() {
                 />
 
                 {/* 社交链接按钮 */}
-                <div className={`${isZineTheme ? 'basis-full' : ''} flex flex-wrap gap-3 pt-2`}>
+                <div className={`${useZineLayout ? 'basis-full' : ''} flex flex-wrap gap-3 pt-2`}>
                   <a
                     href={HAO_DATA.profile.googleScholar}
                     target="_blank"
@@ -1411,7 +1498,7 @@ export default function App() {
                 </div>
 
                 {/* 研究兴趣标签 */}
-                <div className={`${isZineTheme ? 'basis-full' : ''} pt-6 border-t ${theme.border}`}>
+                <div className={`${useZineLayout ? 'basis-full' : ''} pt-6 border-t ${theme.border}`}>
                   <h3 className={`text-sm font-semibold ${theme.textMuted} uppercase tracking-wider mb-4`}>
                     Research Interests
                   </h3>
@@ -1451,7 +1538,7 @@ export default function App() {
                     </span>
                     <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
                       <span className={`text-sm font-bold ${theme.textMuted} min-w-[80px] font-sans`}>{item.date}</span>
-                      <p className={`text-base ${isNightTheme ? 'text-slate-300' : 'text-slate-700'}`}>
+                      <p className={`text-base ${mainText}`}>
                         <span
                           dangerouslySetInnerHTML={{
                             __html: item.content.replace(
@@ -1485,7 +1572,7 @@ export default function App() {
                 See full list in Publications →
               </a>
             </div>
-            <p className={`text-base leading-relaxed max-w-5xl ${isNightTheme ? 'text-slate-300' : 'text-slate-700'}`}>
+            <p className={`text-base leading-relaxed max-w-5xl ${mainText}`}>
               {renderNarrativeInline(HAO_DATA.research.intro)}
             </p>
 
@@ -1522,11 +1609,11 @@ export default function App() {
                       </div>
                     )}
                     <h3 className={`text-xl font-bold ${theme.text} leading-tight`}>{area.title}</h3>
-                    <p className={`mt-3 text-sm leading-relaxed ${isNightTheme ? 'text-slate-300' : 'text-slate-700'}`}>
+                    <p className={`mt-3 text-sm leading-relaxed ${mainText}`}>
                       {area.summary}
                     </p>
 
-                    <p className={`mt-4 text-sm leading-relaxed ${isNightTheme ? 'text-slate-300' : 'text-slate-700'}`}>
+                    <p className={`mt-4 text-sm leading-relaxed ${mainText}`}>
                       {renderNarrativeLeadingCitations(area.narrative)}
                     </p>
 
@@ -1712,7 +1799,7 @@ export default function App() {
                       </button>
                     </div>
 
-                    <div className="flex flex-nowrap gap-2 font-sans items-center justify-start sm:justify-end">
+                    <div className="flex flex-wrap gap-2 font-sans items-center justify-start sm:justify-end">
                       {(['Journal', 'Conference', 'Working Paper', 'Software', 'Patent'] as const).map(label => (
                         <button
                           key={label}
@@ -1755,201 +1842,226 @@ export default function App() {
                 </div>
 
                 <div className="space-y-6">
-                  {displayedPublications.map((pub, idx) => (
-                    <div
-                      key={pub.id}
-                      id={`pub-${pub.id}`}
-                      className={`group relative pl-4 border-l-2 scroll-mt-24 transition-all duration-500 ${highlightedPublicationId === pub.id
-                        ? `${theme.accent} border-l-[6px] bg-current/5 ring-2 ring-current/30 rounded-r-lg py-3 pr-3`
-                        : `${theme.border} hover:border-current`
-                        }`}
-                    >
-                      <h3 className={`text-xl font-semibold ${theme.text} group-hover:${theme.accent} transition-colors`}>
-                        <span
-                          className={`font-sans font-bold mr-2 ${!selectedOnly && pub.selected ? 'text-[#8B0000]' : theme.textMuted
-                            }`}
-                        >
-                          {displayedPublications.length - idx}.
-                        </span>
-                        {pub.url && pub.url !== '#' ? (
-                          <a
-                            href={pub.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={`inline-flex items-center gap-1 hover:${theme.accent} transition-colors`}
-                          >
-                            <span>{pub.title}</span>
-                            {canHover && <ExternalLink size={16} />}
-                          </a>
-                        ) : (
-                          pub.title
-                        )}
-                      </h3>
-                      <div className={`mt-1 ${isNightTheme ? 'text-slate-300' : 'text-slate-600'}`}>
-                        {pub.authors.split(',').map((rawAuthor, i, arr) => {
-                          const author = rawAuthor.trim();
-                          const isMe = author === 'Hao Zeng';
-                          const isFirstAuthor = i === 0 || pub.firstAuthors?.includes(author);
-                          const isGuidedStudent = pub.guidedStudents?.includes(author);
-                          const isCorrespondingAuthor = pub.correspondingAuthors?.includes(author);
-
-                          return (
-                            <span key={`${author}-${i}`}>
-                              {isMe ? <span className={`font-bold ${theme.text}`}>{author}</span> : author}
-                              {isFirstAuthor && (
-                                <sup className={`ml-0.5 align-super ${theme.textMuted}`} title="First author">†</sup>
-                              )}
-                              {isGuidedStudent && (
-                                <sup className={`ml-0.5 align-super ${theme.textMuted}`} title="Supervised student">
-                                  <GraduationCap size={12} className="inline-block" aria-label="Supervised student" />
-                                </sup>
-                              )}
-                              {isCorrespondingAuthor && (
-                                <sup className={`ml-0.5 align-super ${theme.textMuted}`} title="Corresponding author">
-                                  <Mail size={12} className="inline-block" aria-label="Corresponding author" />
-                                </sup>
-                              )}
-                              {i < arr.length - 1 ? ', ' : ''}
+                  {displayedPublications.map((pub, idx) => {
+                    const pageUrl = pub.url?.startsWith('/pages/') ? pub.url : undefined;
+                    return (
+                      <div
+                        key={pub.id}
+                        id={`pub-${pub.id}`}
+                        className={`publication-row group relative pl-4 border-l-2 scroll-mt-24 transition-all duration-500 ${pageUrl ? 'publication-with-preview' : ''} ${highlightedPublicationId === pub.id
+                          ? `${theme.accent} border-l-[6px] bg-current/5 ring-2 ring-current/30 rounded-r-lg py-3 pr-3`
+                          : `${theme.border} hover:border-current`
+                          }`}
+                      >
+                        <div className="publication-main">
+                          <h3 className={`text-xl font-semibold ${theme.text} group-hover:${theme.accent} transition-colors`}>
+                            <span
+                              className={`font-sans font-bold mr-2 ${!selectedOnly && pub.selected ? (isPages ? theme.accent : 'text-[#8B0000]') : theme.textMuted
+                                }`}
+                            >
+                              {displayedPublications.length - idx}.
                             </span>
-                          );
-                        })}
-                      </div>
-                      <div className="flex flex-wrap items-center gap-3 mt-2 text-sm font-sans">
-                        <span className={`px-2 py-0.5 rounded text-xs font-bold ${pub.type === 'Conference' ? theme.badgeConf :
-                          pub.type === 'Journal' ? theme.badgeJournal :
-                            pub.type === 'Software' || pub.type === 'Patent' ? theme.badgeSoft : theme.badgePre
-                          }`}>
-                          {PUB_TYPE_LABELS[pub.type]}
-                        </span>
-                        <span className={`font-medium italic ${theme.textMuted}`}>{pub.venue}</span>
-                        <span className={theme.textMuted}>{pub.year}</span>
-                        {getPublicationTags(pub).length > 0 && (
-                          <div className="flex flex-wrap gap-2">
-                            {getPublicationTags(pub)
-                              .map(tag => {
-                                const upper = tag.toUpperCase();
-                                const isTop = upper.startsWith('TOP');
-                                const isAi =
-                                  isTop && (upper.includes('TOP AI') || upper.endsWith(' AI') || upper.endsWith('AI'));
-                                const topStyle = isTop
-                                  ? (isAi
-                                    ? (isNightTheme ? NIGHT_TOP_TAG_STYLES[currentTheme].ai : TOP_TAG_STYLES[currentTheme].ai)
-                                    : (isNightTheme ? NIGHT_TOP_TAG_STYLES[currentTheme].econometrics : TOP_TAG_STYLES[currentTheme].econometrics))
-                                  : null;
+                            <span className={`inline-block mr-2 px-2 py-0.5 align-middle rounded whitespace-nowrap text-xs font-sans font-bold ${pub.type === 'Conference' ? theme.badgeConf :
+                              pub.type === 'Journal' ? theme.badgeJournal :
+                                pub.type === 'Software' || pub.type === 'Patent' ? theme.badgeSoft : theme.badgePre
+                              }`}>
+                              {PUB_TYPE_LABELS[pub.type]}
+                            </span>
+                            {pub.url && pub.url !== '#' ? (
+                              <a
+                                href={pub.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={`hover:${theme.accent} transition-colors`}
+                              >
+                                <span>{pub.title}</span>
+                                {canHover && <ExternalLink size={16} className="inline-block ml-1" />}
+                              </a>
+                            ) : (
+                              pub.title
+                            )}
+                          </h3>
+                          <div className="publication-meta mt-1 text-sm font-sans">
+                            <div className={`publication-authors text-[15px] ${secondaryText}`}>
+                              {pub.authors.split(',').map((rawAuthor, i, arr) => {
+                                const author = rawAuthor.trim();
+                                const isMe = author === 'Hao Zeng';
+                                const isFirstAuthor = i === 0 || pub.firstAuthors?.includes(author);
+                                const isGuidedStudent = pub.guidedStudents?.includes(author);
+                                const isCorrespondingAuthor = pub.correspondingAuthors?.includes(author);
 
                                 return (
-                                  <span
-                                    key={tag}
-                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border transition-all duration-200 ${topStyle
-                                      ? topStyle.pill
-                                      : `${theme.cardBg} ${theme.textMuted} ${theme.border} hover:${theme.accent} hover:border-current hover:shadow-sm hover:-translate-y-0.5`
-                                      }`}
-                                  >
-                                    <Tag size={12} className={topStyle ? topStyle.icon : undefined} />
-                                    <span>{tag}</span>
+                                  <span key={`${author}-${i}`}>
+                                    {isMe ? <span className={`font-bold ${theme.text}`}>{author}</span> : author}
+                                    {isFirstAuthor && (
+                                      <sup className={`ml-0.5 align-super ${theme.textMuted}`} title="First author">†</sup>
+                                    )}
+                                    {isGuidedStudent && (
+                                      <sup className={`ml-0.5 align-super ${theme.textMuted}`} title="Supervised student">
+                                        <GraduationCap size={12} className="inline-block" aria-label="Supervised student" />
+                                      </sup>
+                                    )}
+                                    {isCorrespondingAuthor && (
+                                      <sup className={`ml-0.5 align-super ${theme.textMuted}`} title="Corresponding author">
+                                        <Mail size={12} className="inline-block" aria-label="Corresponding author" />
+                                      </sup>
+                                    )}
+                                    {i < arr.length - 1 ? ', ' : ''}
                                   </span>
                                 );
                               })}
-                          </div>
-                        )}
-                        {pub.keywords && pub.keywords.length > 0 && (
-                          <div className="flex flex-wrap gap-2">
-                            {pub.keywords.map(k => (
-                              <span key={k} className={`px-2 py-0.5 rounded text-xs ${theme.cardBg} border ${theme.border} ${theme.textMuted}`}>
-                                {k}
-                              </span>
-                            ))}
-                          </div>
-                        )}
+                            </div>
+                            <span className={`publication-venue ${theme.textMuted}`}>
+                              <span className="font-medium italic">{pub.venue}</span>{'\u00a0'}{pub.year}
+                            </span>
+                            {getPublicationTags(pub).length > 0 && (
+                              <div className="flex flex-wrap gap-2">
+                                {getPublicationTags(pub)
+                                  .map(tag => {
+                                    const upper = tag.toUpperCase();
+                                    const isTop = upper.startsWith('TOP');
+                                    const isAi =
+                                      isTop && (upper.includes('TOP AI') || upper.endsWith(' AI') || upper.endsWith('AI'));
+                                    const topStyle = isTop
+                                      ? (isAi
+                                        ? (isNightTheme ? NIGHT_TOP_TAG_STYLES[currentTheme].ai : TOP_TAG_STYLES[currentTheme].ai)
+                                        : (isNightTheme ? NIGHT_TOP_TAG_STYLES[currentTheme].econometrics : TOP_TAG_STYLES[currentTheme].econometrics))
+                                      : null;
 
-                        {/* 链接按钮 */}
-                        <div className="flex gap-2 ml-auto">
-                          {pub.url && pub.url !== '#' && !pub.url.startsWith('/pages/') && (
-                            <a
-                              href={pub.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={`${canHover ? 'hidden' : ''} inline-flex items-center gap-1 px-3 py-1.5 rounded border ${theme.border} ${theme.cardBg} ${theme.textMuted} hover:${theme.accent} transition-colors`}
-                            >
-                              <ExternalLink size={16} />
-                              Link
-                            </a>
-                          )}
-                          {pub.url?.startsWith('/pages/') && (
-                            <a
-                              href={pub.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={`flex items-center gap-1 ${theme.textMuted} hover:${theme.accent} transition-colors`}
-                            >
-                              <BookOpen size={14} /> Pages
-                            </a>
-                          )}
-                          {pub.arxiv && (
-                            <a
-                              href={pub.arxiv}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={`flex items-center gap-1 ${theme.textMuted} hover:${theme.accent} transition-colors`}
-                            >
-                              <ExternalLink size={14} /> arXiv
-                            </a>
-                          )}
-                          {pub.pdf && pub.pdf !== '#' && (
-                            <a
-                              href={pub.pdf}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={`flex items-center gap-1 ${theme.textMuted} hover:${theme.accent} transition-colors`}
-                            >
-                              <FileText size={14} /> PDF
-                            </a>
-                          )}
-                          {pub.code && pub.code !== '#' && (
-                            <a
-                              href={pub.code}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={`flex items-center gap-1 ${theme.textMuted} hover:${theme.accent} transition-colors`}
-                            >
-                              <Code size={14} /> Code
-                            </a>
-                          )}
-                          {pub.abs && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setExpandedAbstractIds(prev =>
-                                  prev.includes(pub.id) ? prev.filter(x => x !== pub.id) : [...prev, pub.id]
-                                )
-                              }
-                              className={`${canHover ? 'hidden' : ''} inline-flex items-center gap-1 px-2 py-1 rounded border ${theme.border} ${theme.cardBg} ${theme.textMuted} hover:${theme.accent} transition-colors`}
-                            >
-                              <BookOpen size={16} />
-                              <span>Abstract</span>
-                              {expandedAbstractIds.includes(pub.id) ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                      {pub.abs && (
-                        <>
-                          <div className={`hidden ${canHover ? 'group-hover:block' : ''} mt-3 p-3 rounded-lg border ${theme.border} ${abstractPanelClass} shadow-sm`}>
-                            <p className={`text-sm ${abstractTextClass}`}>
-                              {pub.abs}
-                            </p>
+                                    return (
+                                      <span
+                                        key={tag}
+                                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border transition-all duration-200 ${topStyle
+                                          ? topStyle.pill
+                                          : `${theme.cardBg} ${theme.textMuted} ${theme.border} hover:${theme.accent} hover:border-current hover:shadow-sm hover:-translate-y-0.5`
+                                          }`}
+                                      >
+                                        <Tag size={12} className={topStyle ? topStyle.icon : undefined} />
+                                        <span>{tag}</span>
+                                      </span>
+                                    );
+                                  })}
+                              </div>
+                            )}
+                            {pub.keywords && pub.keywords.length > 0 && (
+                              <div className="flex flex-wrap gap-2">
+                                {pub.keywords.map(k => (
+                                  <span key={k} className={`px-2 py-0.5 rounded text-xs ${theme.cardBg} border ${theme.border} ${theme.textMuted}`}>
+                                    {k}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
                           </div>
-                          {expandedAbstractIds.includes(pub.id) && (
-                            <div className={`${canHover ? 'hidden' : ''} mt-3 p-3 rounded-lg border ${theme.border} ${abstractPanelClass} shadow-sm`}>
+                        </div>
+                        <div className="publication-actions text-sm font-sans">
+                          {pageUrl && (
+                            <a
+                              href={pageUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Open project page for ${pub.title}`}
+                              className={`publication-preview overflow-hidden rounded border ${theme.border} hover:${theme.accent} hover:border-current focus-visible:outline-offset-2`}
+                            >
+                              <img
+                                src={`${pageUrl}preview.webp`}
+                                alt=""
+                                width={720}
+                                height={300}
+                                loading="lazy"
+                                decoding="async"
+                                className="block w-full motion-safe:transition-transform motion-safe:hover:scale-105"
+                              />
+                            </a>
+                          )}
+                          <div className="publication-links">
+                            {pub.url && pub.url !== '#' && !pageUrl && (
+                              <a
+                                href={pub.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={`${canHover ? 'hidden' : ''} inline-flex items-center gap-1 px-3 py-1.5 rounded border ${theme.border} ${theme.cardBg} ${theme.textMuted} hover:${theme.accent} transition-colors`}
+                              >
+                                <ExternalLink size={16} />
+                                Link
+                              </a>
+                            )}
+                            {pageUrl && (
+                              <a
+                                href={pageUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={`flex items-center gap-1 ${theme.textMuted} hover:${theme.accent} transition-colors`}
+                              >
+                                <BookOpen size={14} /> Pages
+                              </a>
+                            )}
+                            {pub.arxiv && (
+                              <a
+                                href={pub.arxiv}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={`flex items-center gap-1 ${theme.textMuted} hover:${theme.accent} transition-colors`}
+                              >
+                                <ExternalLink size={14} /> arXiv
+                              </a>
+                            )}
+                            {pub.pdf && pub.pdf !== '#' && (
+                              <a
+                                href={pub.pdf}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={`flex items-center gap-1 ${theme.textMuted} hover:${theme.accent} transition-colors`}
+                              >
+                                <FileText size={14} /> PDF
+                              </a>
+                            )}
+                            {pub.code && pub.code !== '#' && (
+                              <a
+                                href={pub.code}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={`flex items-center gap-1 ${theme.textMuted} hover:${theme.accent} transition-colors`}
+                              >
+                                <Code size={14} /> Code
+                              </a>
+                            )}
+                            {pub.abs && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedAbstractIds(prev =>
+                                    prev.includes(pub.id) ? prev.filter(x => x !== pub.id) : [...prev, pub.id]
+                                  )
+                                }
+                                className={`${canHover ? 'hidden' : ''} inline-flex items-center gap-1 px-2 py-1 rounded border ${theme.border} ${theme.cardBg} ${theme.textMuted} hover:${theme.accent} transition-colors`}
+                              >
+                                <BookOpen size={16} />
+                                <span>Abstract</span>
+                                {expandedAbstractIds.includes(pub.id) ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        {pub.abs && (
+                          <>
+                            <div className={`publication-abstract hidden ${canHover ? 'group-hover:block' : ''} mt-3 p-3 rounded-lg border ${theme.border} ${abstractPanelClass} shadow-sm`}>
                               <p className={`text-sm ${abstractTextClass}`}>
                                 {pub.abs}
                               </p>
                             </div>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  ))}
+                            {expandedAbstractIds.includes(pub.id) && (
+                              <div className={`publication-abstract ${canHover ? 'hidden' : ''} mt-3 p-3 rounded-lg border ${theme.border} ${abstractPanelClass} shadow-sm`}>
+                                <p className={`text-sm ${abstractTextClass}`}>
+                                  {pub.abs}
+                                </p>
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -1990,7 +2102,7 @@ export default function App() {
                     </div>
                   </div>
                   {(teach.excerpt || teach.body) && (
-                    <p className={`mt-auto pt-4 border-t ${theme.border} ${isNightTheme ? 'text-slate-300' : 'text-slate-600'} text-sm leading-relaxed`}>
+                    <p className={`mt-auto pt-4 border-t ${theme.border} ${secondaryText} text-sm leading-relaxed`}>
                       {teach.excerpt ?? teach.body?.split('\n\n')[0]}
                     </p>
                   )}
@@ -2029,7 +2141,7 @@ export default function App() {
                     </div>
                   </div>
                   {(sem.excerpt || sem.body) && (
-                    <p className={`mt-auto pt-4 border-t ${theme.border} ${isNightTheme ? 'text-slate-300' : 'text-slate-600'} text-sm leading-relaxed`}>
+                    <p className={`mt-auto pt-4 border-t ${theme.border} ${secondaryText} text-sm leading-relaxed`}>
                       {sem.excerpt ?? sem.body?.split('\n\n')[0]}
                     </p>
                   )}
@@ -2087,7 +2199,7 @@ export default function App() {
                   </h3>
                   <ul className="space-y-2">
                     {s.items.map((item, idx) => (
-                      <li key={idx} className={`text-sm ${isNightTheme ? 'text-slate-300' : 'text-slate-600'}`}>
+                      <li key={idx} className={`text-sm ${secondaryText}`}>
                         <div className="flex items-start gap-2">
                           <span className={`${theme.textMuted} mt-1`}>•</span>
                           {canHover || !item.note?.trim() ? (
@@ -2178,10 +2290,53 @@ export default function App() {
 
       {/* 全局样式 */}
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
-        :root { --font-sans: ${FONT_SANS_STACK}; --font-page: ${fontMode === 'serif' ? FONT_SERIF_STACK : 'var(--font-sans)'}; }
+        @import url('https://fonts.googleapis.com/css2?family=${isPages ? 'Libertinus+Serif:ital,wght@0,400;0,600;0,700;1,400&family=Libertinus+Sans:ital,wght@0,400;0,700;1,400' : 'Inter:wght@400;500;700'}&display=swap');
+        :root {
+          --font-sans: ${isPages ? PAGES_SANS_STACK : FONT_SANS_STACK};
+          --font-serif: ${isPages ? PAGES_SERIF_STACK : FONT_SERIF_STACK};
+          --font-page: ${fontMode === 'serif' ? 'var(--font-serif)' : 'var(--font-sans)'};
+        }
         body, .font-serif { font-family: var(--font-page); }
         .font-sans { font-family: var(--font-sans); }
+        [data-theme="pages"] {
+          --sheet: 251 250 247;
+          color-scheme: light;
+          -webkit-font-smoothing: antialiased;
+        }
+        [data-theme="pages"][data-mode="dark"] {
+          --sheet: 25 28 31;
+          color-scheme: dark;
+        }
+        [data-theme="pages"] nav, [data-theme="pages"] button,
+        [data-theme="pages"] footer, [data-theme="pages"] #about h3 {
+          font-family: var(--font-sans);
+        }
+        [data-theme="pages"] h1 { font-size: clamp(2.35rem, 3.4vw, 3.1rem); font-weight: 400; letter-spacing: -.018em; }
+        [data-theme="pages"] h2 { font-weight: 600; letter-spacing: -.012em; }
+        [data-theme="pages"] h3, [data-theme="pages"] h4 { font-weight: 600; }
+        [data-theme="pages"] #about .text-justify-hyphen,
+        [data-theme="pages"] #research > div > p { font-size: clamp(17px, 1.25vw, 19px); line-height: 1.65; }
+        [data-theme="pages"] #research .text-sm.leading-relaxed,
+        [data-theme="pages"] #news p, [data-theme="pages"] .publication-abstract p {
+          font-size: 17px;
+          line-height: 1.6;
+        }
+        [data-theme="pages"] .publication-authors { font: 17px/1.4 var(--font-page); }
+        [data-theme="pages"] .publication-row h3 { letter-spacing: -.01em; }
+        [data-theme="pages"] .hero-art img, [data-theme="pages"] #research img {
+          filter: saturate(.56) brightness(1.055);
+        }
+        [data-theme="pages"][data-mode="dark"] .hero-art img,
+        [data-theme="pages"][data-mode="dark"] #research img { filter: saturate(.65) brightness(.88); }
+        .pages-veil {
+          background: linear-gradient(90deg, rgb(var(--sheet) / .96), rgb(var(--sheet) / .84) 46%, rgb(var(--sheet) / .13) 76%),
+                      linear-gradient(0deg, rgb(var(--sheet) / .86), transparent 22%);
+        }
+        [data-theme="pages"][data-mode="dark"] .publication-preview img { filter: brightness(.83) saturate(.85); }
+        [data-theme="pages"] :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+        @media (max-width: 1279px) {
+          .pages-veil { background: rgb(var(--sheet) / .84); }
+        }
         .text-justify-hyphen { text-align: justify; text-justify: inter-word; hyphens: auto; overflow-wrap: anywhere; }
         html { scroll-behavior: smooth; }
       `}</style>
