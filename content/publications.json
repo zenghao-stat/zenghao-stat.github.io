@@ -28,7 +28,7 @@
     "url": "https://ieeexplore.ieee.org/abstract/document/10960721/",
     "code": "https://github.com/J4ckLiu/SACP",
     "keywords": [
-      "Conformal Prediction"
+      "Predictive Inference"
     ],
     "abs": "Hyperspectral image (HSI) classification involves assigning unique labels to each pixel to identify various land cover categories. While deep classifiers have achieved high predictive accuracy in this field, they lack the ability to rigorously quantify confidence in their predictions. This limitation restricts their application in critical contexts where the cost of prediction errors is significant, as quantifying the uncertainty of model predictions is crucial for the safe deployment of predictive models. To address this limitation, a rigorous theoretical proof is presented first, which demonstrates the validity of Conformal Prediction, an emerging uncertainty quantification technique, in the context of HSI classification. Building on this foundation, a conformal procedure is designed to equip any pre-trained HSI classifier with trustworthy prediction sets, ensuring that the true labels are included with a user-defined probability (e.g., 95%). Furthermore, a novel framework of Conformal Prediction specifically designed for HSI data, called Spatial-Aware Conformal Prediction (SACP), is proposed. This framework integrates essential spatial information of HSI by aggregating the non-conformity scores of pixels with high spatial correlation, effectively improving the statistical efficiency of prediction sets. Both theoretical and empirical results validate the effectiveness of the proposed approaches.",
     "pdf": "/papers/2409.01236.pdf",
@@ -47,7 +47,7 @@
     "month": "09",
     "url": "https://openreview.net/forum?id=3veDGO9KiK",
     "keywords": [
-      "Conformal Prediction"
+      "Predictive Inference"
     ],
     "abs": "Conformal prediction is an uncertainty quantification technique that constructs prediction sets guaranteed to contain the true label with a predefined probability. Recent work develops online conformal prediction methods that adaptively construct prediction sets to accommodate distribution shifts. However, existing algorithms typically assume perfect label accuracy, which rarely holds in practice. We investigate the robustness of online conformal prediction under uniform label noise with a known noise rate. We show that label noise causes a persistent gap between the actual mis-coverage rate and the desired rate alpha, leading to either overestimated or underestimated coverage guarantees. To address this issue, we propose a robust pinball loss, which provides an unbiased estimate of clean pinball loss without requiring ground-truth labels. We prove robust pinball loss eliminates the coverage gap under uniform label noise with a convergence rate of O(T^{-1/2}) for both empirical and expected coverage errors. Extensive experiments show improved noise robustness with precise coverage guarantees.",
     "pdf": "https://arxiv.org/pdf/2501.18363",
@@ -68,7 +68,7 @@
     "url": "/pages/tuning_bias/",
     "code": "https://github.com/ml-stat-Sustech/Parametric-Scaling-Law-CP-Tuning",
     "keywords": [
-      "Conformal Prediction"
+      "Predictive Inference"
     ],
     "abs": "Conformal prediction constructs prediction sets with coverage guarantees. To uphold the exchangeability assumption, many conformal prediction methods need an additional hold-out set for parameter tuning. Yet the impact of violating this principle on coverage is unclear in practice. We empirically find the tuning bias, the coverage gap introduced by using the same dataset for tuning and calibration, is small for simple tuning in many methods. We observe a scaling law: the tuning bias increases with parameter space complexity and decreases with calibration set size. We provide a theoretical framework that quantifies tuning bias and derive an upper bound that explains this scaling law. We also discuss how to reduce tuning bias guided by the theory.",
     "pdf": "/papers/openreview-jnJLZXSOin.pdf",
@@ -86,7 +86,7 @@
     "year": "2025",
     "month": "07",
     "keywords": [
-      "Conformal Prediction"
+      "Predictive Inference"
     ],
     "abs": "Conformal prediction is typically a post-hoc processing step for trained classifiers. Conformal Training adds a regularization term to reduce the average prediction set size at a target error rate, but it can hurt classification accuracy and lead to suboptimal efficiency. We propose C-Adapter, an adapter-based tuning method that improves the efficiency of conformal predictors without sacrificing accuracy. We implement the adapter as a class of intra order-preserving functions and tune it with a loss that increases the separation of nonconformity scores between correct and randomly matched data-label pairs. C-Adapter pushes incorrect labels to have very large nonconformity scores, improving efficiency across coverage levels. Experiments show C-Adapter works well across classifiers and also improves conformal training.",
     "selected": false
@@ -233,7 +233,8 @@
     "code": "https://github.com/Jianguo99/PAC-Reasoning",
     "selected": true,
     "keywords": [
-      "Large Language Models"
+      "Large Language Models",
+      "Predictive Inference"
     ]
   },
   {
@@ -249,7 +250,7 @@
     "pdf": "https://arxiv.org/pdf/2602.01733",
     "selected": false,
     "keywords": [
-      "Conformal Prediction"
+      "Predictive Inference"
     ],
     "guidedStudents": [
       "Junxian Liu"
@@ -271,7 +272,7 @@
     "pdf": "https://arxiv.org/pdf/2510.14581",
     "selected": false,
     "keywords": [
-      "Conformal Prediction",
+      "Predictive Inference",
       "Large Language Models"
     ]
   },
@@ -291,7 +292,8 @@
     "pdf": "https://arxiv.org/pdf/2510.09717",
     "selected": false,
     "keywords": [
-      "Large Language Models"
+      "Large Language Models",
+      "Predictive Inference"
     ]
   },
   {
@@ -308,7 +310,8 @@
     "month": "03",
     "selected": false,
     "keywords": [
-      "Large Language Models"
+      "Large Language Models",
+      "Predictive Inference"
     ]
   },
   {
@@ -326,7 +329,7 @@
     "month": "03",
     "url": "https://arxiv.org/abs/2505.21147",
     "keywords": [
-      "Conformal Prediction"
+      "Predictive Inference"
     ],
     "pdf": "/papers/2505.21147.pdf",
     "selected": false
@@ -348,7 +351,7 @@
     "year": "2025",
     "month": "12",
     "keywords": [
-      "Conformal Prediction"
+      "Predictive Inference"
     ],
     "selected": false
   },
@@ -372,7 +375,8 @@
     "pdf": "/papers/2601.22790.pdf",
     "selected": true,
     "keywords": [
-      "Large Language Models"
+      "Large Language Models",
+      "Predictive Inference"
     ]
   },
   {
@@ -388,7 +392,8 @@
     "pdf": "https://arxiv.org/pdf/2512.03057v2",
     "selected": true,
     "keywords": [
-      "Large Language Models"
+      "Large Language Models",
+      "Predictive Inference"
     ]
   },
   {
@@ -412,7 +417,8 @@
     "pdf": "/papers/2602.02550.pdf",
     "selected": true,
     "keywords": [
-      "Large Language Models"
+      "Large Language Models",
+      "Predictive Inference"
     ]
   },
   {
@@ -436,7 +442,8 @@
     "pdf": "https://openreview.net/pdf?id=Cg9hNQjlg1",
     "selected": true,
     "keywords": [
-      "Large Language Models"
+      "Large Language Models",
+      "Predictive Inference"
     ]
   },
   {
@@ -452,7 +459,7 @@
     "pdf": "/papers/2601.23128.pdf",
     "selected": false,
     "keywords": [
-      "Conformal Prediction"
+      "Predictive Inference"
     ]
   },
   {
@@ -475,7 +482,8 @@
     "pdf": "/papers/2601.22446.pdf",
     "selected": true,
     "keywords": [
-      "Large Language Models"
+      "Large Language Models",
+      "Predictive Inference"
     ]
   },
   {
@@ -493,7 +501,8 @@
     "abs": "Benchmark data contamination has become a central challenge in LLM evaluation: when evaluation examples appear in the training data of one or more audited models, reported performance can be inflated and cross-model comparisons become unreliable. A broad line of training-data detection work designs scores to quantify how strongly a model memorizes a given data point, but these score-based methods lack theoretical guarantees. Recent conformal approaches provide provable false-identification control for a single model; however, applying them separately to each model can produce model-specific benchmarks, undermining fair comparison across models. In this work, we formalize multi-model benchmark decontamination as a joint selection problem and propose Joint Envelope Conformal Selection (JECS), a conformal procedure that enables global contamination rate (GCR) control under stated assumptions. Specifically, JECS computes per-model conformal p-values, aggregates them by the per-item maximum, and reconstructs a conservative envelope of the max-p null distribution from right-tail observations above a data-driven threshold. By applying the adaptive Benjamini-Hochberg (BH) procedure to the envelope-rescaled values, we select a benchmark with provable GCR control. Extensive experiments across various models and benchmarks demonstrate that JECS achieves higher power than the max-p baseline while consistently maintaining the target GCR control.",
     "selected": false,
     "keywords": [
-      "Large Language Models"
+      "Large Language Models",
+      "Predictive Inference"
     ]
   },
   {
@@ -512,7 +521,7 @@
     "url": "https://openreview.net/forum?id=G7Tr0y1pyj",
     "selected": false,
     "keywords": [
-      "Conformal Prediction"
+      "Predictive Inference"
     ]
   },
   {
@@ -556,7 +565,8 @@
     "abs": "We use item response theory to estimate model ability and question difficulty from benchmark results. A sequence of matrix factorization problems makes the method practical for large evaluations.",
     "selected": false,
     "keywords": [
-      "Large Language Models"
+      "Large Language Models",
+      "Predictive Inference"
     ]
   },
   {
@@ -568,7 +578,8 @@
     "year": "2026",
     "selected": false,
     "keywords": [
-      "Large Language Models"
+      "Large Language Models",
+      "Predictive Inference"
     ]
   },
   {
@@ -580,7 +591,7 @@
     "year": "2026",
     "selected": false,
     "keywords": [
-      "Conformal Prediction",
+      "Predictive Inference",
       "Large Language Models"
     ]
   },

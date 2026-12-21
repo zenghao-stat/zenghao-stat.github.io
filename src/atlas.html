@@ -1,0 +1,333 @@
+<div id="z-atlas-pubs">
+  <section class="atlas" data-home lang="en" aria-label="Research">
+    <header>
+      <h2>Research</h2>
+      <div class="key" aria-label="Publication types"></div>
+      <div class="topic-controls">
+        <button type="button" class="topic-toggle" aria-expanded="false" aria-controls="za-options">
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 20 20"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.45"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m2 6 8-4 8 4-8 4zM2 10l8 4 8-4M2 14l8 4 8-4" />
+          </svg>
+          <span>Topics</span><span class="visible-count"></span>
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 12 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.45"
+            aria-hidden="true"
+          >
+            <path d="m2 4 4 4 4-4" />
+          </svg>
+        </button>
+        <div class="options" id="za-options" role="group" aria-label="Visible topics" hidden>
+          <div class="topic-actions">
+            <button type="button" class="all-topics">Show all topics</button>
+            <button type="button" class="preset">Restore defaults</button>
+          </div>
+          <div class="topic-list"></div>
+        </div>
+      </div>
+    </header>
+    <div class="map-body">
+      <div class="plot">
+        <div class="terrain" aria-hidden="true"></div>
+        <svg class="sea" width="100%" height="100%" aria-hidden="true"></svg>
+        <div class="zones" aria-hidden="true"></div>
+        <svg class="rays" width="100%" height="100%" aria-hidden="true"></svg>
+        <div class="areas"></div>
+        <div class="works"></div>
+        <button type="button" class="bio-corner" aria-label="Show Biostatistics">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.2"
+            aria-hidden="true"
+          >
+            <circle cx="8" cy="8" r="6.5" />
+            <path d="M4.8 8h6.4M8 4.8v6.4" />
+          </svg>
+          Biostatistics
+        </button>
+        <div class="no-topics" hidden>
+          <span>All topics are hidden.</span>
+          <button type="button" class="restore">Show default topics</button>
+        </div>
+      </div>
+      <aside class="bubble" id="za-bubble" aria-label="Research details" hidden>
+        <span class="tip-arrow" aria-hidden="true"></span>
+        <div class="meta"></div>
+        <h3></h3>
+        <p></p>
+        <div class="related"></div>
+        <button type="button" class="close" aria-label="Close details">×</button>
+      </aside>
+    </div>
+    <span aria-live="polite" class="status"></span>
+    <template id="za-pi">
+      <svg class="hz-plate" viewBox="0 0 180 94" aria-hidden="true">
+        <defs>
+          <pattern id="hz-points" width="3.2" height="3.2" patternUnits="userSpaceOnUse">
+            <circle cx="1.25" cy="1.25" r=".5" fill="currentColor" />
+          </pattern>
+          <pattern id="hz-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+            <path d="M1 0V4" stroke="currentColor" stroke-width=".7" />
+          </pattern>
+        </defs>
+        <path
+          d="M9 8V85H174 M9 26H174 M9 46H174 M9 66H174 M42 8V85 M75 8V85 M108 8V85 M141 8V85 M174 8V85"
+          class="hz-grid"
+        />
+        <path
+          d="M10 42 C34 27 41 1 65 10 S101 54 122 37 S149 1 173 8 L173 52 C147 35 143 72 121 79 S84 58 66 48 S34 71 10 83Z"
+          class="hz-goldwash"
+        />
+        <path
+          d="M10 42 C34 27 41 1 65 10 S101 54 122 37 S149 1 173 8 L173 52 C147 35 143 72 121 79 S84 58 66 48 S34 71 10 83Z"
+          fill="url(#hz-points)"
+          class="hz-ochre"
+          opacity=".6"
+        />
+        <path
+          d="M10 51 C34 37 43 9 65 18 S101 62 122 46 S149 10 173 18 L173 43 C148 29 143 63 121 70 S84 50 66 40 S34 62 10 74Z"
+          class="hz-seawash"
+        />
+        <path
+          d="M10 56 C34 42 43 15 65 23 S101 67 122 51 S149 16 173 23 L173 37 C147 24 142 55 122 65 S84 45 66 35 S34 55 10 69Z"
+          class="hz-bluewash"
+        />
+        <path
+          d="M10 63 C34 48 43 21 65 29 S101 73 122 58 S148 20 173 30"
+          class="hz-line hz-blue"
+          stroke-width="1.8"
+        />
+        <g class="hz-dots">
+          <circle cx="16" cy="65" r="2.3" />
+          <circle cx="25" cy="46" r="2" />
+          <circle cx="38" cy="33" r="2.1" />
+          <circle cx="53" cy="32" r="2.3" />
+          <circle cx="61" cy="21" r="1.9" />
+          <circle cx="75" cy="42" r="2.1" />
+          <circle cx="84" cy="53" r="2.3" />
+          <circle cx="99" cy="52" r="2.4" />
+          <circle cx="111" cy="65" r="2.2" />
+          <circle cx="128" cy="56" r="1.9" />
+          <circle cx="139" cy="36" r="2.2" />
+          <circle cx="152" cy="23" r="2.1" />
+          <circle cx="168" cy="33" r="2.1" />
+        </g>
+        <path d="M8.5 7V85.5H175" class="hz-line hz-ink" stroke-width="1.1" />
+      </svg>
+    </template>
+    <template id="za-hd">
+      <svg class="hz-plate" viewBox="0 0 180 94" aria-hidden="true">
+        <path d="M8 39Q1 15 24 13Q49 0 63 17Q73 35 56 45Q47 63 26 55Q10 56 8 39Z" class="hz-bluepale" />
+        <path
+          d="M8 39Q1 15 24 13Q49 0 63 17Q73 35 56 45Q47 63 26 55Q10 56 8 39Z"
+          class="hz-blue"
+          fill="url(#hz-points)"
+          opacity=".5"
+        />
+        <path d="M65 56Q59 38 74 33Q89 21 106 36Q122 39 111 60Q94 71 79 66Q69 66 65 56Z" class="hz-goldwash" />
+        <path
+          d="M117 31Q117 10 139 11Q163 1 171 20Q184 44 160 50Q147 61 131 49Q113 46 117 31Z"
+          class="hz-seapale"
+        />
+        <path
+          d="M117 31Q117 10 139 11Q163 1 171 20Q184 44 160 50Q147 61 131 49Q113 46 117 31Z"
+          class="hz-green"
+          fill="url(#hz-hatch)"
+          opacity=".38"
+        />
+        <path
+          d="M20 19L34 35L19 45 M34 35L47 23L56 30 M34 35L46 48 M74 50L89 55L101 45 M89 55L84 38 M130 40L144 32L137 21 M144 32L161 18 M144 32L161 41"
+          class="hz-line hz-ink"
+          stroke-width="1.15"
+        />
+        <path d="M48 19C74 -2 118 3 140 25 M133 23L140 25L139 18" class="hz-line hz-blue" stroke-width="1.65" />
+        <g class="hz-node">
+          <circle cx="20" cy="19" r="3.2" />
+          <circle cx="19" cy="45" r="3.2" />
+          <circle cx="47" cy="23" r="3.2" />
+          <circle cx="56" cy="30" r="3.2" />
+          <circle cx="46" cy="48" r="3.2" />
+          <circle cx="74" cy="50" r="3.2" />
+          <circle cx="101" cy="45" r="3.2" />
+          <circle cx="84" cy="38" r="3.2" />
+          <circle cx="130" cy="40" r="3.2" />
+          <circle cx="137" cy="21" r="3.2" />
+          <circle cx="161" cy="18" r="3.2" />
+          <circle cx="161" cy="41" r="3.2" />
+        </g>
+        <g fill="var(--blue)">
+          <circle cx="34" cy="35" r="4.8" />
+          <circle cx="144" cy="32" r="4.8" />
+        </g>
+        <circle cx="89" cy="55" r="4.5" fill="var(--ochre)" />
+        <path d="M34 41V73 M89 61V73 M144 38V73" class="hz-line hz-dim" stroke-dasharray="2 3" />
+        <g class="hz-node" stroke-width=".85">
+          <path
+            d="M11 76h6v7h-6z M21 76h6v7h-6z M31 76h6v7h-6z M41 76h6v7h-6z M51 76h6v7h-6z M66 76h6v7h-6z M76 76h6v7h-6z M86 76h6v7h-6z M96 76h6v7h-6z M106 76h6v7h-6z M121 76h6v7h-6z M131 76h6v7h-6z M141 76h6v7h-6z M151 76h6v7h-6z M161 76h6v7h-6z"
+          />
+        </g>
+        <path d="M21 76h6v7h-6z M41 76h6v7h-6z M131 76h6v7h-6z M151 76h6v7h-6z" fill="var(--blue)" />
+        <path d="M86 76h6v7h-6z" fill="var(--ochre)" />
+      </svg>
+    </template>
+    <template id="za-sp">
+      <svg class="hz-plate" viewBox="0 0 180 94" aria-hidden="true">
+        <path
+          d="M4 55C0 35 24 14 44 19S60 52 85 43S106 6 136 9S181 33 167 48S138 58 117 65S83 92 53 80S11 83 4 55Z"
+          class="hz-seapale"
+        />
+        <path
+          d="M4 55C0 35 24 14 44 19S60 52 85 43S106 6 136 9S181 33 167 48S138 58 117 65S83 92 53 80S11 83 4 55Z"
+          class="hz-line hz-green"
+          stroke-dasharray="3 3"
+          opacity=".74"
+        />
+        <path
+          d="M12 55C10 36 27 22 42 26S57 58 85 50S108 15 137 16S169 33 160 42S127 51 112 60S85 83 55 73S15 77 12 55Z"
+          class="hz-bluepale"
+          stroke="var(--blue)"
+          stroke-width=".85"
+        />
+        <path
+          d="M19 55C16 44 29 29 41 33S59 66 86 56S111 21 136 23S155 39 145 41S121 45 108 55S86 75 60 67S24 70 19 55Z"
+          class="hz-bluewash"
+        />
+        <path
+          d="M19 55C16 44 29 29 41 33S59 66 86 56S111 21 136 23S155 39 145 41S121 45 108 55S86 75 60 67S24 70 19 55Z"
+          class="hz-blue"
+          fill="url(#hz-points)"
+          opacity=".8"
+        />
+        <path
+          d="M55 12Q60 1 76 7Q103 4 95 23Q89 35 71 34Q48 32 55 12Z M127 75Q132 57 150 64Q175 61 170 77Q160 91 138 88Q128 85 127 75Z"
+          class="hz-goldwash"
+        />
+        <path
+          d="M7 15L31 10L37 39L14 42L7 15 M31 10L64 18L78 10L98 18L122 7L150 15L169 10 M14 42L9 70L33 83L42 60L37 39L64 18L73 45L98 18L113 45L122 7 M150 15L138 33L168 48L169 10 M14 42L42 60L73 45L82 63L61 83L42 60 M33 83H61L95 84L82 63L113 45L138 33L145 67L115 73L113 45 M95 84L115 73L145 86L145 67L165 78L168 48L145 67"
+          class="hz-line hz-ink"
+          opacity=".6"
+          stroke-width=".85"
+        />
+        <g class="hz-node">
+          <circle cx="7" cy="15" r="2.6" />
+          <circle cx="31" cy="10" r="2.6" />
+          <circle cx="14" cy="42" r="2.6" />
+          <circle cx="9" cy="70" r="2.6" />
+          <circle cx="33" cy="83" r="2.6" />
+          <circle cx="64" cy="18" r="2.6" />
+          <circle cx="78" cy="10" r="2.6" />
+          <circle cx="98" cy="18" r="2.6" />
+          <circle cx="122" cy="7" r="2.6" />
+          <circle cx="150" cy="15" r="2.6" />
+          <circle cx="169" cy="10" r="2.6" />
+          <circle cx="168" cy="48" r="2.6" />
+          <circle cx="73" cy="45" r="2.6" />
+          <circle cx="61" cy="83" r="2.6" />
+          <circle cx="95" cy="84" r="2.6" />
+          <circle cx="115" cy="73" r="2.6" />
+          <circle cx="145" cy="67" r="2.6" />
+          <circle cx="145" cy="86" r="2.6" />
+          <circle cx="165" cy="78" r="2.6" />
+        </g>
+        <path d="M37 39L42 60Q59 53 82 63Q97 65 113 45L138 33" class="hz-line hz-blue" stroke-width="2.4" />
+        <g fill="var(--blue)" stroke="var(--paper)" stroke-width=".9">
+          <circle cx="37" cy="39" r="4.1" />
+          <circle cx="42" cy="60" r="4.1" />
+          <circle cx="82" cy="63" r="4.1" />
+          <circle cx="113" cy="45" r="4.1" />
+          <circle cx="138" cy="33" r="4.1" />
+        </g>
+      </svg>
+    </template>
+    <template id="za-llm">
+      <svg class="hz-plate" viewBox="0 0 180 94" aria-hidden="true">
+        <path d="M6 34H33L41 42V62H6Z" class="hz-node" />
+        <path d="M13 42H29M13 48H33 M13 54H25" class="hz-line hz-ink" stroke-width="1.3" />
+        <path d="M42 48H57 M52 44L57 48L52 52" class="hz-line hz-blue" stroke-width="1.55" />
+        <path d="M59 55L82 43L105 55L82 68Z" class="hz-goldwash" stroke="var(--ink)" stroke-width="1.1" />
+        <path d="M59 47L82 35L105 47L82 60Z" class="hz-seawash" stroke="var(--ink)" stroke-width="1.1" />
+        <path d="M59 39L82 27L105 39L82 52Z" class="hz-bluepale" stroke="var(--ink)" stroke-width="1.2" />
+        <path d="M59 39L82 27L105 39L82 52Z" fill="url(#hz-points)" class="hz-blue" opacity=".65" />
+        <path d="M72 39L82 34L92 39L82 45Z" class="hz-line hz-blue" />
+        <g fill="var(--blue)">
+          <circle cx="72" cy="39" r="2.6" />
+          <circle cx="82" cy="34" r="2.6" />
+          <circle cx="92" cy="39" r="2.6" />
+          <circle cx="82" cy="45" r="2.6" />
+        </g>
+        <path
+          d="M106 46C126 46 116 19 136 19H142 M137 15L142 19L137 23"
+          class="hz-line hz-green"
+          stroke-width="1.8"
+        />
+        <path
+          d="M106 49C126 49 116 76 136 76H142 M137 72L142 76L137 80"
+          class="hz-line hz-ochre"
+          stroke-width="1.8"
+        />
+        <path d="M147 8H174V27H160L153 32V27H147Z" class="hz-seapale" stroke="var(--green)" stroke-width="1.2" />
+        <path d="M154 17L159 22L168 12" class="hz-line hz-green" stroke-width="1.9" />
+        <circle cx="160" cy="75" r="14" class="hz-goldwash" stroke="var(--ochre)" stroke-width="1.25" />
+        <path
+          d="M155 80C150 75 154 68 160 68S170 75 165 80M157 81H163M158 84H162"
+          class="hz-line hz-ink"
+          stroke-width="1.25"
+        />
+        <path d="M53 77H109 M53 81H109" class="hz-grid" />
+        <path d="M53 79H87" class="hz-line hz-green" stroke-width="3.4" />
+        <path d="M89 79H109" class="hz-line hz-ochre" stroke-width="3.4" />
+        <path d="M88 73V85" class="hz-line hz-ink" stroke-width="1.6" />
+      </svg>
+    </template>
+    <template id="za-bio">
+      <svg class="hz-plate" viewBox="0 0 180 94" aria-hidden="true">
+        <path
+          d="M13 77Q18 9 90 8Q162 9 167 77L151 77Q142 28 90 27Q38 28 29 77Z"
+          fill="var(--wash)"
+          stroke="var(--tone)"
+          stroke-width="1.4"
+        />
+        <path
+          d="M31 84C37 39 67 34 90 34S143 39 149 84M38 85C47 48 68 42 90 42S133 48 142 85M18 84Q19 17 90 17T162 84"
+          fill="none"
+          stroke="var(--tone)"
+          stroke-width="1.8"
+          stroke-dasharray="3 3"
+        />
+        <path
+          d="M12 63H168M90 2V88M18 46L162 46"
+          fill="none"
+          stroke="var(--sub)"
+          opacity=".6"
+          stroke-dasharray="2 3"
+        />
+        <g stroke="var(--ink)" fill="var(--paper)" stroke-width="1.1">
+          <circle cx="27" cy="46" r="3.3" />
+          <circle cx="153" cy="46" r="3.3" />
+          <circle cx="18" cy="63" r="3.3" />
+          <circle cx="162" cy="63" r="3.3" />
+          <circle cx="90" cy="17" r="3.3" />
+          <circle cx="90" cy="34" r="3.3" />
+        </g>
+      </svg>
+    </template>
+  </section>
+</div>

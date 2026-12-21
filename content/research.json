@@ -1,139 +1,234 @@
 {
-  "intro": [
-    {
-      "text": "Our research aims to bring **usable, reliable, and verifiable statistical guarantees** to modern machine learning, especially **large models**."
-    },
-    {
-      "text": "We focus on **distribution-free predictive inference**: under weak assumptions, we build prediction sets and confidence outputs with **finite-sample coverage and risk control**. We also study the theory of **conformal prediction**, including tuning bias and test-time validity."
-    },
-    {
-      "text": "On the system side, we connect distribution-free inference with large models for **fast inference** and **hybrid labeling**, to get reliable uncertainty and quality control. We also work on **high-dimensional statistics**, **transfer learning**, **survival modeling with structural change**, and **reliable inference** in **spatial statistics**."
-    }
-  ],
   "areas": [
     {
-      "id": "predictive-inference",
-      "title": "Distribution-Free Predictive Inference",
-      "summary": "We design prediction sets with finite-sample guarantees, and study key effects in conformal prediction such as tuning bias and test-time validity.",
-      "imageUrl": {
-        "light": "/images/research/predictive_inference_zine_v2.png",
-        "dark": "/images/research/predictive_inference_zine_dark_v1.png"
-      },
-      "narrative": [
-        {
-          "text": "We study why conformal prediction can drift when tuning and calibration are not separated, and we build theory that explains a clear scaling pattern in tuning bias.",
-          "citations": [
-            "zeng-parametric-scaling-2025"
-          ]
-        },
-        {
-          "text": "We also design conformal methods that stay valid in harder settings, such as online prediction with label noise and spatially correlated data.",
-          "citations": [
-            "xi-exploring-the-2025",
-            "liu-spatial-aware-conformal-2025"
-          ]
-        },
-        {
-          "text": "More broadly, we work on test-time valid selection and efficient conformal procedures.",
-          "citations": [
-            "zhou-semi-supervised-conformal-2025"
-          ]
-        },
-        {
-          "text": "We also study conformal selection for ranking problems. We develop methods to select top-k candidates while controlling the false discovery rate.",
-          "citations": ["liao-crbh-2026"]
-        }
-      ]
+      "id": "llm",
+      "title": "Reliable AI System",
+      "short": "Reliable AI System",
+      "summary": "AI systems need ways to measure uncertainty and control errors in real use. Key questions include when to rely on a model, when to ask a person for help, and how to evaluate models, audit training data, and trace model origins.",
+      "layers": [
+        "Applications",
+        "Methods"
+      ],
+      "keywords": [
+        "Large Language Models"
+      ],
+      "featured": true
     },
     {
-      "id": "llm-systems",
-      "title": "Reliable LLM Systems",
-      "summary": "We connect distribution-free inference with large-model systems for fast reasoning and cost-efficient data work, with clear statistical guarantees on risk and quality.",
-      "imageUrl": {
-        "light": "/images/research/llm_systems_zine_v2.png",
-        "dark": "/images/research/llm_systems_zine_dark_v1.png"
-      },
-      "narrative": [
-        {
-          "text": "For fast reasoning, we design switching rules that save compute while controlling performance loss, and we study the limits of conditional guarantees in the distribution-free setting.",
-          "citations": [
-            "zeng-pac-reasoning-2025",
-            "zeng-a-note-2025",
-            "huang-group-conditional-pac-2025"
-          ]
-        },
-        {
-          "text": "For data work, we build LLM–human hybrid pipelines with strict error-rate control, and we design auditing tools (such as FDR control) for labeling and training data identification.",
-          "citations": [
-            "zeng-hypac-cost-efficient-2026",
-            "huang-selective-labeling-2025",
-            "liu-high-power-training-2025"
-          ]
-        },
-        {
-          "text": "We study how to trace the origins of large language models with statistical guarantees.",
-          "citations": ["qiu-llm-provenance-2026"]
-        },
-        {
-          "text": "We also investigate how verbalized confidence affects the calibration of large reasoning models.",
-          "citations": ["wang-calibsft-2026"]
-        }
-      ]
-    },
-    {
-      "id": "high-dim-transfer-survival",
-      "title": "High-Dimensional Statistics",
-      "summary": "We develop robust and efficient methods for high-dimensional and heterogeneous data, including transfer learning, quantile-based tools, and survival models with structural change.",
-      "imageUrl": {
-        "light": "/images/research/high_dim_stats_zine_v3.png",
-        "dark": "/images/research/high_dim_stats_zine_dark_v1.png"
-      },
-      "narrative": [
-        {
-          "text": "We develop robust tools for heterogeneous and heavy-tailed data, including quantile-based integrative analysis and robust estimation for dependent time series.",
-          "citations": [
-            "zeng-robust-integrative-2024"
-          ]
-        },
-        {
-          "text": "We also build data-driven methods for survival models with threshold effects, and we release practical software for these models.",
-          "citations": [
-            "wan-data-driven-estimation-2024",
-            "wan-mtaft-data-driven-2023"
-          ]
-        },
-        {
-          "text": "We study how to borrow strength under spatial dependence to improve prediction with limited target data in transfer learning.",
-          "citations": [
-            "zeng-transfer-learning-2025"
-          ]
-        },
-        {
-          "text": "We also study selective inference for identified group structures.",
-          "citations": []
-        }
-      ]
-    },
-    {
-      "id": "spatial-statistics",
+      "id": "sp",
       "title": "Spatial Statistics",
-      "summary": "We work on spatial dependence and heterogeneity, with a focus on reliable inference for real prediction tasks.",
-      "imageUrl": {
-        "light": "/images/research/spatial_statistics_zine_v2.png",
-        "dark": "/images/research/spatial_statistics_zine_dark_v1.png"
-      },
-      "narrative": [
-        {
-          "text": "We develop methods that combine spatial dependence with modern learning goals, and we focus on reliability and finite-sample guarantees.",
-          "citations": [
-            "zeng-transfer-learning-2025",
-            "zeng-tl-fcsar-a-2026"
-          ]
-        },
-        {
-          "text": "A key theme is to handle heterogeneous spatial effects and limited target data in real prediction problems."
-        }
-      ]
+      "short": "Spatial statistics",
+      "summary": "Nearby observations often depend on one another, and effects can vary across regions. Spatial models account for these patterns and borrow information from similar regions when local data are scarce.",
+      "layers": [
+        "Applications",
+        "Methods"
+      ],
+      "keywords": [
+        "Spatial Autoregressive Model"
+      ],
+      "featured": true
+    },
+    {
+      "id": "pi",
+      "title": "Distribution-Free Predictive Inference",
+      "short": "Predictive inference",
+      "summary": "Predictive models produce scores and estimates that support downstream statistical inference. Distribution-free methods use these outputs for conformal prediction, PAC risk control, rank inference, and selection with false discovery rate control.",
+      "layers": [
+        "Methods",
+        "Theory"
+      ],
+      "keywords": [
+        "Predictive Inference"
+      ],
+      "featured": true
+    },
+    {
+      "id": "hd",
+      "title": "High-Dimensional Statistics",
+      "short": "High-dimensional statistics",
+      "summary": "High-dimensional data can contain more features than observations. Quantile regression helps identify shared effects, transfer learning draws on related datasets, and survival models detect changes across groups.",
+      "layers": [
+        "Methods",
+        "Theory"
+      ],
+      "keywords": [
+        "High Dimensional Statistics",
+        "Transfer Learning"
+      ],
+      "featured": true
+    },
+    {
+      "id": "bio",
+      "title": "Biostatistics",
+      "short": "Biostatistics",
+      "summary": "Three-dimensional scans show how the upper and lower jaws fit together. Statistical shape analysis reveals how skeletal patterns relate to jaw width and to the shape and position of the jaw joints.",
+      "layers": [
+        "Applications"
+      ],
+      "keywords": [
+        "Medicine"
+      ],
+      "featured": false
     }
-  ]
+  ],
+  "papers": {
+    "zeng-transfer-learning-2025": {
+      "layer": "Methods",
+      "group": "Transfer learning",
+      "summary": "The model borrows information from similar states and accounts for dependence between counties to predict election outcomes with limited local data."
+    },
+    "liu-spatial-aware-conformal-2025": {
+      "layer": "Methods",
+      "group": "Spatial prediction",
+      "summary": "Pooling the scores of nearby, correlated pixels helps narrow conformal prediction sets for land-cover classification.",
+      "also": [
+        "sp"
+      ]
+    },
+    "xi-exploring-the-2025": {
+      "layer": "Theory",
+      "group": "Coverage",
+      "summary": "A corrected loss closes the coverage gap in online prediction under uniform label noise with a known rate."
+    },
+    "zeng-parametric-scaling-2025": {
+      "layer": "Theory",
+      "group": "Coverage",
+      "summary": "Reusing calibration data for tuning can hurt coverage. A bound relates this gap to the size of the tuning space and the amount of calibration data."
+    },
+    "liu-c-adapter-adapting-2025": {
+      "layer": "Methods",
+      "group": "Prediction sets",
+      "summary": "An adapter preserves the ranking of class scores while shrinking conformal prediction sets."
+    },
+    "zeng-robust-integrative-2024": {
+      "layer": "Theory",
+      "group": "Robust estimation",
+      "summary": "Penalized quantile regression finds shared effects and relevant features across datasets, even with heavy-tailed noise."
+    },
+    "wan-data-driven-estimation-2024": {
+      "layer": "Methods",
+      "group": "Survival analysis",
+      "summary": "Ordered sample splits help select how many thresholds separate groups with different survival patterns."
+    },
+    "chen-a-structural-2022": {
+      "layer": "Applications",
+      "group": "Jaw shape",
+      "summary": "A structural equation model relates skeletal patterns to differences in the width of the upper and lower jaws."
+    },
+    "chen-match-of-2021": {
+      "layer": "Applications",
+      "group": "Jaw shape",
+      "summary": "The study compares upper and lower basal bone contours across individuals using three-dimensional scans."
+    },
+    "zeng-tl-fcsar-a-2026": {
+      "layer": "Methods",
+      "group": "Transfer learning",
+      "summary": "The model borrows information across states while allowing income associations to vary with education. It describes county-level patterns in the 2024 U.S. election."
+    },
+    "chen-sex-specific-associations-2025": {
+      "layer": "Applications",
+      "group": "Joint morphology",
+      "summary": "Three-dimensional data reveal how associations between craniofacial patterns and joint shape differ by sex."
+    },
+    "zeng-pac-reasoning-2025": {
+      "layer": "Applications",
+      "group": "Reasoning",
+      "summary": "A calibrated rule chooses when to accept a fast answer while limiting performance loss relative to a reasoning model."
+    },
+    "liu-st-bcp-2026": {
+      "layer": "Methods",
+      "group": "Prediction sets",
+      "summary": "Transforming nonconformity scores tightens the coverage bound when prediction sets have a size limit."
+    },
+    "huang-selective-labeling-2025": {
+      "layer": "Methods",
+      "group": "Selection",
+      "summary": "Conformal p-values help select examples for automatic labeling while controlling the false discovery rate among the selected labels."
+    },
+    "liu-high-power-training-2025": {
+      "layer": "Applications",
+      "group": "Auditing",
+      "summary": "Tests against known unseen examples identify likely training data while controlling the false discovery rate."
+    },
+    "hao-racer-2026": {
+      "layer": "Methods",
+      "group": "Routing",
+      "summary": "RACER calibrates sets of candidate language models using finite-sample risk bounds to control routing errors."
+    },
+    "zhou-semi-supervised-conformal-2025": {
+      "layer": "Methods",
+      "group": "Prediction sets",
+      "summary": "Matching unlabeled examples to their nearest neighbors helps stabilize coverage when few calibration labels are available."
+    },
+    "zeng-on-tuning-2025": {
+      "layer": "Theory",
+      "group": "Coverage",
+      "summary": "This work studies how tuning changes coverage and how full conformal tuning can preserve marginal validity under symmetry."
+    },
+    "huang-group-conditional-pac-2025": {
+      "layer": "Methods",
+      "group": "Reasoning",
+      "summary": "Grouping similar questions allows a routing rule to control the risk of performance loss within each group."
+    },
+    "zeng-a-note-2025": {
+      "layer": "Theory",
+      "group": "Reasoning",
+      "summary": "On non-atomic input spaces, pointwise distribution-free guarantees can force a router to defer almost every input to the expert with high probability."
+    },
+    "zeng-hypac-cost-efficient-2026": {
+      "layer": "Applications",
+      "group": "PAC labeling",
+      "summary": "Two calibrated thresholds route examples to a fast model, a reasoning model or a person while controlling annotation error."
+    },
+    "qiu-llm-provenance-2026": {
+      "layer": "Applications",
+      "group": "Auditing",
+      "summary": "Sequential tests narrow the set of possible upstream models with an asymptotic coverage guarantee."
+    },
+    "liao-distribution-informed-2026": {
+      "layer": "Theory",
+      "group": "Ranking",
+      "summary": "The distribution of calibration ranks yields more precise sets of possible ranks for test items."
+    },
+    "yu-anytime-safe-2026": {
+      "layer": "Methods",
+      "group": "Reasoning",
+      "summary": "A betting method updates the routing threshold online to control performance loss over time with partial feedback."
+    },
+    "liu-pure-benchmark-2026": {
+      "layer": "Methods",
+      "group": "Auditing",
+      "summary": "Joint conformal selection combines evidence across language models to control contamination in a shared evaluation set."
+    },
+    "liao-crbh-2026": {
+      "layer": "Methods",
+      "group": "Ranking",
+      "summary": "Projecting ranks between calibration and test pools helps select top candidates with false discovery rate control."
+    },
+    "wang-calibsft-2026": {
+      "layer": "Applications",
+      "group": "Evaluation",
+      "summary": "This study asks how a model’s stated confidence affects the calibration of its answers."
+    },
+    "qu-interpretable-evaluation-2026": {
+      "layer": "Applications",
+      "group": "Evaluation",
+      "summary": "Item response theory separates model ability from question difficulty in large benchmark evaluations."
+    },
+    "qiu-token-ranking-2026": {
+      "layer": "Applications",
+      "group": "Auditing",
+      "summary": "RankMPT tests whether two models rank low-probability tokens more alike than expected in the absence of a shared origin."
+    },
+    "liu-cats-2026": {
+      "layer": "Methods",
+      "group": "Selection",
+      "summary": "CATS selects likely AI-generated texts while controlling the expected share of human writing among the flagged texts."
+    },
+    "gao-exploring-imbalanced-2025": {
+      "layer": "Applications",
+      "group": "Labeling",
+      "summary": "Class-specific bias and label frequency guide the choice of examples for in-context learning."
+    }
+  }
 }

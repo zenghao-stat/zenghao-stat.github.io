@@ -65,7 +65,7 @@ npm run preview -- --host 0.0.0.0 --port 5173
 - content/news.json：9 条
 - content/publications.json：33 条
 - src/blog.json：1 条
-- content/research.json：1 条 (Intro + Areas)
+- content/research.json：5 个主题，31 篇论文说明
 - src/teaching.json：5 条
 - src/seminars.json：1 条
 - src/talks.json：20 条
@@ -96,20 +96,24 @@ npm run preview -- --host 0.0.0.0 --port 5173
 - seminarsUrl?: string
 - avatarUrl?: string
 
-#### ResearchNarrativeItem
-- text: string
-- citations?: string[]
+#### ResearchPaper
+- layer: ResearchLayer
+- group: string
+- summary: string
+- also?: string[]
 
 #### ResearchContent
-- intro: ResearchNarrativeItem[]
 - areas: ResearchArea[]
+- papers: Record<string, ResearchPaper>
 
 #### ResearchArea
 - id: string
 - title: string
+- short: string
 - summary: string
-- narrative: ResearchNarrativeItem[]
-- imageUrl?: ResearchImageSet
+- layers: ResearchLayer[]
+- keywords: string[]
+- featured: boolean
 
 #### BlogPost
 - id: string
@@ -211,7 +215,7 @@ npm run preview -- --host 0.0.0.0 --port 5173
 
 ### 主题切换（样式）
 
-- 点击调色板按钮可循环切换六个主题。桌面端悬停可展开列表。默认主题为 Zine，浏览器在 `haozeng_theme` 中记住上次选择。
+- 首次访问默认显示 Pages，回访时沿用浏览器在 `haozeng_theme` 中保存的主题。点击调色板按钮可循环切换六个主题，桌面端悬停可展开列表。
 - Pages 沿用 Zine 布局和插图，采用论文页的日夜配色。正文默认使用 Libertinus Serif，导航和控件使用 Libertinus Sans。Pages 字体偏好单独保存在 `haozeng_pages_font`，其余主题共用 `haozeng_font`。
 - 每个主题都提供日间版和夜间版。加载时按本地时间选择，19:00 进入夜间，07:00 恢复日间。点击月亮或太阳可手动切换，保持到下一次时段切换或刷新。
 
@@ -237,9 +241,10 @@ npm run preview -- --host 0.0.0.0 --port 5173
     - Any：并集匹配（选中的任意关键词命中即可）
     - All：交集匹配（必须同时包含所有选中关键词）
 - 条目效果：
+  - 每条分三行展示，依次为编号、类型与标题，作者与出版信息，标签与资源链接。标签和链接分组排列，窄屏下可换行。
   - 标题：当 `url` 存在且不为 `#` 时，标题变为外链
   - PDF / Code：当 `pdf` / `code` 存在且不为 `#` 时显示按钮
-  - `url` 指向站内 `/pages/` 项目时，条目右侧显示项目目录下的 `preview.webp`（720 × 300）。点击图片或下方的 Pages 链接均可进入项目页。
+  - `url` 指向站内 `/pages/` 项目时，第三行提供 Pages 链接。屏幕宽度达到 1024 像素时，右侧还会显示可点击的项目预览图 `preview.webp`（720 × 300）。移动端隐藏预览图，文字占满整行。
   - Abstract：桌面端支持悬停展开；移动端显示 “Abstract” 按钮点开
   - 作者标记（依赖作者名精确匹配）：
     - 署名第一的作者自动显示 †；`firstAuthors` 中显式列出的共同一作也显示 †
@@ -276,7 +281,7 @@ npm run preview -- --host 0.0.0.0 --port 5173
 | `content/profile.json` | About 的姓名/学校/简介/头像/联系方式 |
 | `content/news.json` | News 时间线内容 |
 | `content/publications.json` | Publications 列表、排序、筛选、链接按钮、作者标记、标签、Topic 关键词 |
-| `content/research.json` | Research 区块文案、图片与引用关系 |
+| `content/research.json` | 研究地图的主题、默认可见性、论文分组和气泡文案 |
 | `content/academic_service.json` | Academic Service 分组与条目文案（含年份与悬停备注） |
 | `content/blog/*.md` | Blog 文章源码、标签、`createdAt` / `updatedAt`、摘要、正文 |
 | `content/teaching/*.md` | Teaching 卡片内容与对应详情页源码 |
@@ -396,19 +401,13 @@ News 位于 `HAO_DATA.news: NewsItem[]`：
 
 ### Research（`content/research.json`）
 
-Research 区块现在推荐直接维护 `content/research.json`。
+研究地图从上到下分为 Applications、Methods、Theory 三层。访客可以用 Topics 菜单切换可见主题。点击图标固定气泡，点击主题气泡中的编号查看论文，点击论文气泡中的编号定位到 Publications。论文气泡中的主题名可返回对应主题。
 
-- `intro`：顶部研究介绍段落数组
-- `areas`：研究方向卡片数组
-- `areas[].id`：卡片稳定标识
-- `areas[].title`：方向标题
-- `areas[].summary`：方向摘要
-- `areas[].imageUrl`：配图路径
-- `areas[].narrative`：研究叙述数组
-- `areas[].narrative[].text`：正文
-- `areas[].narrative[].citations`：关联到 Publications 的 `id`
-
-如果你修改了 `citations`，要确保其中的论文 `id` 能在 `content/publications.json` 中找到。
+- `areas` 定义主题。`id` 关联配色、插图和轮廓，`title`、`short`、`summary` 分别为标题、短名和简介。`layers` 指定所属层，`featured` 指定初次访问是否展示。
+- 新增论文时，先在 `content/publications.json` 填写论文信息。`keywords` 与主题的 `keywords` 匹配后，论文会自动排入相应区域。可同时设置多个关键词。预测推断统一使用 `Predictive Inference`，包括共形预测和 PAC 风险控制。
+- `papers` 按论文 `id` 补充 `layer`、`group` 和 `summary`。需要额外关联时，在 `also` 填写主题 ID 数组。编号取自完整的 Publications 列表，无需手工编号或指定坐标。
+- 地图展示 Journal、Conference 和 Working Paper（图例写作 Upcoming），预留 Book 图例。软件和专利保留在 Publications 列表。
+- 新增主题的插图、颜色和等高线分别维护在 `src/atlas.html`、`src/atlas.css` 和 `src/atlas.js`。轮廓表示主题范围，交叉论文使用多色标记。
 
 ### Teaching（`content/teaching/*.md` → `src/teaching.json`）与 Seminar（`content/seminars/*.md` → `src/seminars.json`）
 

@@ -131,27 +131,28 @@ export interface AwardItem {
   year?: string;
 }
 
-export interface ResearchNarrativeItem {
-  text: string;
-  citations?: string[];
-}
-
-export interface ResearchImageSet {
-  light: string;
-  dark: string;
-}
+type ResearchLayer = 'Applications' | 'Methods' | 'Theory';
 
 export interface ResearchArea {
   id: string;
   title: string;
+  short: string;
   summary: string;
-  narrative: ResearchNarrativeItem[];
-  imageUrl?: ResearchImageSet;
+  layers: ResearchLayer[];
+  keywords: string[];
+  featured: boolean;
+}
+
+export interface ResearchPaper {
+  layer: ResearchLayer;
+  group: string;
+  summary: string;
+  also?: string[];
 }
 
 export interface ResearchContent {
-  intro: ResearchNarrativeItem[];
   areas: ResearchArea[];
+  papers: Record<string, ResearchPaper>;
 }
 
 export interface NewsItem {

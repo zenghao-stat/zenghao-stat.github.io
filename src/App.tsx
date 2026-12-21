@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 
 import { HAO_DATA, type Publication } from './content';
+import { ResearchAtlas } from './ResearchAtlas';
 
 const SHOW_BLOG_ENTRY = false;
 const NEWS_ICONS = {
@@ -37,7 +38,6 @@ const ZINE_HERO_IMAGES = {
   light: '/images/hero/zine-light-v2.png',
   dark: '/images/hero/zine-dark-v2.png',
 };
-const RESEARCH_IMAGE_MODES = ['light', 'dark'] as const;
 const STATISTICS_QUOTE = 'Heterogeneity nourishes statistics; independence begets probability; uncertainty is eternal.';
 // 悬浮窗的最大宽度，与下方 max-w-2xl（42rem = 672px）保持一致，用于判断展开方向。
 const TIP_MAX_WIDTH = 672;
@@ -155,6 +155,7 @@ const THEMES = {
 };
 
 type ThemeKey = keyof typeof THEMES;
+const DEFAULT_THEME: ThemeKey = 'pages';
 type PubType = 'Conference' | 'Journal' | 'Working Paper' | 'Software' | 'Patent';
 const PUBLICATION_YEARS = ['2027', '2026', '2025', '2024', 'before 2024'] as const;
 type YearFilter = typeof PUBLICATION_YEARS[number];
@@ -180,42 +181,49 @@ const PUB_TYPE_LABELS: Record<PubType, string> = {
 };
 
 const PUBLICATION_STYLES = `
-  .publication-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: clamp(16px, 1.6vw, 24px);
-    align-items: center;
+  #publications[data-jumping] .publication-row .publication-abstract.hidden {
+    display: none;
+  }
+  .publication-preview { display: none; }
+  @media (min-width: 1024px) {
+    .publication-with-preview {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) min(15vw, 180px);
+      column-gap: min(1.6vw, 24px);
+      align-items: center;
+    }
+    .publication-preview { display: block; width: 100%; }
   }
 
   .publication-row h3 { overflow-wrap: anywhere; text-wrap: pretty; }
   .publication-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; }
   .publication-venue { overflow-wrap: anywhere; }
-  .publication-actions { justify-self: end; align-self: end; }
-  .publication-preview { display: block; width: 180px; margin: 0 auto 5px; }
-  .publication-links { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 5px 8px; }
-  .publication-with-preview .publication-links { justify-content: space-between; }
-  .publication-with-preview .publication-actions { width: 180px; align-self: center; }
+  .publication-resources, .publication-tags, .publication-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+  .publication-resources { margin-top: 7px; }
+  .publication-tags { column-gap: 8px; }
+  .publication-tags:empty, .publication-links:empty { display: none; }
+  .publication-tags:not(:empty) + .publication-links {
+    border-inline-start-width: 1px;
+    padding-inline-start: 14px;
+  }
+  .publication-links a:hover, .publication-links a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   .publication-abstract { grid-column: 1 / -1; }
 
   @media (max-width: 1023px) {
-    .publication-with-preview .publication-actions { width: 148px; font-size: 12px; }
-    .publication-preview { width: 100%; }
-    .publication-with-preview .publication-links { column-gap: 4px; }
-    .publication-with-preview .publication-links a { gap: 2px; }
-    .publication-with-preview .publication-links svg { width: 12px; }
+    .publication-links > * { min-height: 32px; }
   }
-
   @media (max-width: 767px) {
-    .publication-row { column-gap: 12px; }
     .publication-row h3 { font-size: 17px; line-height: 1.4; }
-    .publication-row:not(.publication-with-preview) { display: block; }
-    .publication-row:not(.publication-with-preview) .publication-links:not(:empty) { margin-top: 5px; }
-    .publication-with-preview .publication-main { display: contents; }
-    .publication-with-preview h3 { grid-column: 1 / -1; }
-    .publication-with-preview .publication-actions { width: clamp(116px, 32vw, 148px); margin-top: 7px; align-self: start; }
-    .publication-with-preview .publication-links a svg { display: none; }
-    .publication-with-preview .publication-links button { margin-left: auto; }
     .publication-meta { font-size: 13px; gap: 5px 8px; }
+    .publication-tags:not(:empty) + .publication-links { border: 0; padding: 0; }
   }
 
   .publication-filter-panel {
@@ -515,13 +523,15 @@ export default function App() {
     try {
       const stored = window.localStorage.getItem('haozeng_theme');
       if (!stored) {
-        return 'zine';
+        return DEFAULT_THEME;
       }
       const parsed = JSON.parse(stored) as Partial<{ selectedTheme: ThemeKey; preferredLightTheme: ThemeKey }>;
       const savedTheme = parsed.selectedTheme ?? parsed.preferredLightTheme;
-      return savedTheme && savedTheme in THEMES ? savedTheme : 'zine';
+      return typeof savedTheme === 'string' && Object.prototype.hasOwnProperty.call(THEMES, savedTheme)
+        ? savedTheme
+        : DEFAULT_THEME;
     } catch {
-      return 'zine';
+      return DEFAULT_THEME;
     }
   };
 
@@ -872,8 +882,14 @@ export default function App() {
     return out;
   }, [allPublicationsSorted]);
 
+  const jumpTimer = useRef<number>();
+  const inFlight = useRef(0);
   const jumpToPublication = (publicationId: string) => {
-    setHighlightedPublicationId(null);
+    const serial = ++inFlight.current;
+    window.clearTimeout(jumpTimer.current);
+    const publications = document.getElementById('publications');
+    publications?.setAttribute('data-jumping', '');
+    setHighlightedPublicationId(publicationId);
     setSelectedOnly(false);
     setActiveTypeFilter(null);
     setActiveYearFilter(null);
@@ -883,18 +899,47 @@ export default function App() {
     setTopicsMenuOpen(false);
     setMobileMenuOpen(false);
 
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        const id = `pub-${publicationId}`;
-        window.location.hash = id;
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        setHighlightedPublicationId(publicationId);
-        window.setTimeout(() => {
-          setHighlightedPublicationId(prev => (prev === publicationId ? null : prev));
-        }, 2200);
-      });
-    });
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+      if (serial !== inFlight.current) return;
+      const id = `pub-${publicationId}`;
+      const target = document.getElementById(id);
+      if (!target) {
+        publications?.removeAttribute('data-jumping');
+        setHighlightedPublicationId(null);
+        return;
+      }
+      if (window.location.hash !== `#${id}`) window.history.pushState(null, '', `#${id}`);
+      const instant = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: instant ? 'instant' : 'smooth', block: 'start' });
+      target.focus({preventScroll: true});
+      const releaseHover = () => {
+        if (serial === inFlight.current) publications?.removeAttribute('data-jumping');
+      };
+      // 滚动时鼠标会经过多篇论文，恢复手动移动后再允许悬停展开。
+      window.addEventListener('pointermove', releaseHover, {once: true, passive: true});
+      jumpTimer.current = window.setTimeout(() => {
+        if (serial !== inFlight.current) return;
+        setHighlightedPublicationId(null);
+      }, 2600);
+    }));
   };
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash === '#research') {
+      const go = () => {
+        if (window.location.hash === hash) {
+          document.getElementById('research')?.scrollIntoView({behavior: 'instant',block: 'start'});
+        }
+      };
+      document.fonts.ready.then(() => requestAnimationFrame(go));
+      window.addEventListener('load', go, {once: true});
+      return () => window.removeEventListener('load', go);
+    }
+    if (hash.startsWith('#pub-') && pubById.has(hash.slice(5))) {
+      jumpToPublication(hash.slice(5));
+    }
+  }, []);
 
   const abstractPanelClass = isPages ? theme.bgAlt : isNightTheme
     ? 'bg-slate-900/70'
@@ -906,39 +951,8 @@ export default function App() {
           ? 'bg-sky-50/80'
           : 'bg-stone-50';
   const abstractTextClass = isPages ? theme.text : secondaryText;
-
-  const renderTextWithBold = (text: string, lowerCaseFirst = false) => {
-    const parts: Array<string | JSX.Element> = [];
-    const re = /\*\*(.*?)\*\*/g;
-    let lastIndex = 0;
-    let match: RegExpExecArray | null;
-
-    // 如果需要首字母小写，先处理整个字符串（假设 ** 不在首位）
-    // 但如果有 ** 在首位，需要小心。简单起见，如果 lowerCaseFirst 为 true，
-    // 我们只把第一个字符小写化（如果它是字母）。
-    // 更安全的做法：解析完 parts 后，把 parts[0] 的第一个字符小写。
-    // 这里采用：先替换 text 的第一个字符，再做 bold 解析。
-    let processedText = text;
-    if (lowerCaseFirst && text.length > 0) {
-      processedText = text.charAt(0).toLowerCase() + text.slice(1);
-    }
-
-    while ((match = re.exec(processedText))) {
-      if (match.index > lastIndex) {
-        parts.push(processedText.slice(lastIndex, match.index));
-      }
-      parts.push(
-        <strong key={`b-${match.index}`} className="font-semibold">
-          {match[1]}
-        </strong>
-      );
-      lastIndex = re.lastIndex;
-    }
-    if (lastIndex < processedText.length) {
-      parts.push(processedText.slice(lastIndex));
-    }
-    return parts;
-  };
+  const publicationLinkColor = !isNightTheme && currentTheme === 'brutal' ? theme.text
+    : !isNightTheme && currentTheme === 'mint' ? 'text-emerald-800' : theme.accent;
 
   const getPublicationTags = (pub: Publication) => {
     const tags = [...(pub.tag ?? [])];
@@ -1038,39 +1052,6 @@ export default function App() {
         })}
         {!individual && <span className={`text-sm font-semibold ${theme.textMuted} font-sans`}>]</span>}
       </span>
-    );
-  };
-
-  const renderNarrativeInline = (items: Array<{ text: string; citations?: string[] }>) => {
-    return (
-      <>
-        {items.map((p, idx) => (
-          <span key={idx}>
-            {idx === 0 ? '' : ' '}
-            {renderTextWithBold(p.text)}
-            {p.citations?.length ? renderCitations(p.citations) : null}
-          </span>
-        ))}
-      </>
-    );
-  };
-
-  const renderNarrativeLeadingCitations = (items: Array<{ text: string; citations?: string[] }>) => {
-    return (
-      <>
-        {items.map((p, idx) => (
-          <span key={idx}>
-            {idx === 0 ? '' : ' '}
-            {p.citations?.length ? (
-              <>
-                In {renderCitations(p.citations, true)}, {renderTextWithBold(p.text, true)}
-              </>
-            ) : (
-              renderTextWithBold(p.text)
-            )}
-          </span>
-        ))}
-      </>
     );
   };
 
@@ -1561,66 +1542,9 @@ export default function App() {
           </div>
         </section>
 
-        <section id="research" className={`py-16 ${theme.bg} transition-colors duration-300`}>
+        <section id="research" className={`py-10 scroll-mt-16 ${theme.bg} transition-colors duration-300`}>
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
-              <h2 className={`text-3xl font-bold font-serif ${theme.text}`}>Research</h2>
-              <a
-                href="#publications"
-                className={`text-sm font-medium ${theme.textMuted} hover:${theme.accent} transition-colors font-sans`}
-              >
-                See full list in Publications →
-              </a>
-            </div>
-            <p className={`text-base leading-relaxed max-w-5xl ${mainText}`}>
-              {renderNarrativeInline(HAO_DATA.research.intro)}
-            </p>
-
-            <div className="grid md:grid-cols-2 gap-6 mt-10">
-              {HAO_DATA.research.areas.map(area => {
-                const activeResearchImageMode = isNightTheme ? 'dark' : 'light';
-
-                return (
-                  <div
-                    key={area.id}
-                    className={`${theme.cardBg} border ${theme.border} p-6 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 flex flex-col`}
-                  >
-                    {area.imageUrl && (
-                      <div className={`relative mb-4 aspect-video overflow-hidden rounded-lg border ${theme.border}`}>
-                        {RESEARCH_IMAGE_MODES.map(mode => {
-                          const imageUrl = area.imageUrl?.[mode];
-                          const isActive = mode === activeResearchImageMode;
-
-                          return (
-                            <img
-                              key={mode}
-                              src={imageUrl}
-                              alt={isActive ? area.title : ''}
-                              aria-hidden={!isActive}
-                              decoding="async"
-                              loading="eager"
-                              fetchPriority="low"
-                              className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-300 motion-reduce:transition-none ${
-                                isActive ? 'opacity-100' : 'opacity-0'
-                              }`}
-                            />
-                          );
-                        })}
-                      </div>
-                    )}
-                    <h3 className={`text-xl font-bold ${theme.text} leading-tight`}>{area.title}</h3>
-                    <p className={`mt-3 text-sm leading-relaxed ${mainText}`}>
-                      {area.summary}
-                    </p>
-
-                    <p className={`mt-4 text-sm leading-relaxed ${mainText}`}>
-                      {renderNarrativeLeadingCitations(area.narrative)}
-                    </p>
-
-                  </div>
-                );
-              })}
-            </div>
+            <ResearchAtlas publications={allPublicationsSorted} onJump={jumpToPublication} />
           </div>
         </section>
 
@@ -1844,12 +1768,15 @@ export default function App() {
                 <div className="space-y-6">
                   {displayedPublications.map((pub, idx) => {
                     const pageUrl = pub.url?.startsWith('/pages/') ? pub.url : undefined;
+                    const tags = getPublicationTags(pub);
                     return (
                       <div
                         key={pub.id}
                         id={`pub-${pub.id}`}
+                        tabIndex={-1}
+                        aria-label={pub.title}
                         className={`publication-row group relative pl-4 border-l-2 scroll-mt-24 transition-all duration-500 ${pageUrl ? 'publication-with-preview' : ''} ${highlightedPublicationId === pub.id
-                          ? `${theme.accent} border-l-[6px] bg-current/5 ring-2 ring-current/30 rounded-r-lg py-3 pr-3`
+                          ? `${theme.accent} bg-current/5 ring-2 ring-current/30 rounded-r-lg`
                           : `${theme.border} hover:border-current`
                           }`}
                       >
@@ -1914,135 +1841,128 @@ export default function App() {
                             <span className={`publication-venue ${theme.textMuted}`}>
                               <span className="font-medium italic">{pub.venue}</span>{'\u00a0'}{pub.year}
                             </span>
-                            {getPublicationTags(pub).length > 0 && (
-                              <div className="flex flex-wrap gap-2">
-                                {getPublicationTags(pub)
-                                  .map(tag => {
-                                    const upper = tag.toUpperCase();
-                                    const isTop = upper.startsWith('TOP');
-                                    const isAi =
-                                      isTop && (upper.includes('TOP AI') || upper.endsWith(' AI') || upper.endsWith('AI'));
-                                    const topStyle = isTop
-                                      ? (isAi
-                                        ? (isNightTheme ? NIGHT_TOP_TAG_STYLES[currentTheme].ai : TOP_TAG_STYLES[currentTheme].ai)
-                                        : (isNightTheme ? NIGHT_TOP_TAG_STYLES[currentTheme].econometrics : TOP_TAG_STYLES[currentTheme].econometrics))
-                                      : null;
-
-                                    return (
-                                      <span
-                                        key={tag}
-                                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border transition-all duration-200 ${topStyle
-                                          ? topStyle.pill
-                                          : `${theme.cardBg} ${theme.textMuted} ${theme.border} hover:${theme.accent} hover:border-current hover:shadow-sm hover:-translate-y-0.5`
-                                          }`}
-                                      >
-                                        <Tag size={12} className={topStyle ? topStyle.icon : undefined} />
-                                        <span>{tag}</span>
-                                      </span>
-                                    );
-                                  })}
-                              </div>
-                            )}
-                            {pub.keywords && pub.keywords.length > 0 && (
-                              <div className="flex flex-wrap gap-2">
-                                {pub.keywords.map(k => (
-                                  <span key={k} className={`px-2 py-0.5 rounded text-xs ${theme.cardBg} border ${theme.border} ${theme.textMuted}`}>
-                                    {k}
+                          </div>
+                          <div className="publication-resources text-sm font-sans">
+                            <div className="publication-tags">
+                              {tags.map(tag => {
+                                const upper = tag.toUpperCase();
+                                const isTop = upper.startsWith('TOP');
+                                const isAi =
+                                  isTop && (upper.includes('TOP AI') || upper.endsWith(' AI') || upper.endsWith('AI'));
+                                const topStyle = isTop
+                                  ? (isAi
+                                    ? (isNightTheme ? NIGHT_TOP_TAG_STYLES[currentTheme].ai : TOP_TAG_STYLES[currentTheme].ai)
+                                    : (isNightTheme ? NIGHT_TOP_TAG_STYLES[currentTheme].econometrics : TOP_TAG_STYLES[currentTheme].econometrics))
+                                  : null;
+                                return (
+                                  <span
+                                    key={tag}
+                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border transition-all duration-200 ${topStyle
+                                      ? topStyle.pill
+                                      : `${theme.cardBg} ${theme.textMuted} ${theme.border} hover:${theme.accent} hover:border-current hover:shadow-sm hover:-translate-y-0.5`
+                                      }`}
+                                  >
+                                    <Tag size={12} className={topStyle ? topStyle.icon : undefined} />
+                                    <span>{tag}</span>
                                   </span>
-                                ))}
-                              </div>
-                            )}
+                                );
+                              })}
+                              {pub.keywords?.map(k => (
+                                <span key={k} className={`px-2 py-0.5 rounded text-xs ${theme.cardBg} border ${theme.border} ${theme.textMuted}`}>
+                                  {k}
+                                </span>
+                              ))}
+                            </div>
+                            <div className={`publication-links ${theme.border} ${publicationLinkColor}`} role="group" aria-label="Publication links">
+                              {!canHover && pub.url && pub.url !== '#' && !pageUrl && (
+                                <a
+                                  href={pub.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 font-medium"
+                                >
+                                  <ExternalLink size={14} />
+                                  Link
+                                </a>
+                              )}
+                              {pageUrl && (
+                                <a
+                                  href={pageUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 font-medium"
+                                >
+                                  <BookOpen size={14} /> Pages
+                                </a>
+                              )}
+                              {pub.arxiv && (
+                                <a
+                                  href={pub.arxiv}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 font-medium"
+                                >
+                                  <ExternalLink size={14} /> arXiv
+                                </a>
+                              )}
+                              {pub.pdf && pub.pdf !== '#' && (
+                                <a
+                                  href={pub.pdf}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 font-medium"
+                                >
+                                  <FileText size={14} /> PDF
+                                </a>
+                              )}
+                              {pub.code && pub.code !== '#' && (
+                                <a
+                                  href={pub.code}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 font-medium"
+                                >
+                                  <Code size={14} /> Code
+                                </a>
+                              )}
+                              {!canHover && pub.abs && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedAbstractIds(prev =>
+                                      prev.includes(pub.id) ? prev.filter(x => x !== pub.id) : [...prev, pub.id]
+                                    )
+                                  }
+                                  aria-expanded={expandedAbstractIds.includes(pub.id)}
+                                  className="inline-flex items-center gap-1 font-medium"
+                                >
+                                  <BookOpen size={14} />
+                                  <span>Abstract</span>
+                                  {expandedAbstractIds.includes(pub.id) ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                                </button>
+                              )}
+                            </div>
                           </div>
                         </div>
-                        <div className="publication-actions text-sm font-sans">
-                          {pageUrl && (
-                            <a
-                              href={pageUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`Open project page for ${pub.title}`}
-                              className={`publication-preview overflow-hidden rounded border ${theme.border} hover:${theme.accent} hover:border-current focus-visible:outline-offset-2`}
-                            >
-                              <img
-                                src={`${pageUrl}preview.webp`}
-                                alt=""
-                                width={720}
-                                height={300}
-                                loading="lazy"
-                                decoding="async"
-                                className="block w-full motion-safe:transition-transform motion-safe:hover:scale-105"
-                              />
-                            </a>
-                          )}
-                          <div className="publication-links">
-                            {pub.url && pub.url !== '#' && !pageUrl && (
-                              <a
-                                href={pub.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={`${canHover ? 'hidden' : ''} inline-flex items-center gap-1 px-3 py-1.5 rounded border ${theme.border} ${theme.cardBg} ${theme.textMuted} hover:${theme.accent} transition-colors`}
-                              >
-                                <ExternalLink size={16} />
-                                Link
-                              </a>
-                            )}
-                            {pageUrl && (
-                              <a
-                                href={pageUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={`flex items-center gap-1 ${theme.textMuted} hover:${theme.accent} transition-colors`}
-                              >
-                                <BookOpen size={14} /> Pages
-                              </a>
-                            )}
-                            {pub.arxiv && (
-                              <a
-                                href={pub.arxiv}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={`flex items-center gap-1 ${theme.textMuted} hover:${theme.accent} transition-colors`}
-                              >
-                                <ExternalLink size={14} /> arXiv
-                              </a>
-                            )}
-                            {pub.pdf && pub.pdf !== '#' && (
-                              <a
-                                href={pub.pdf}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={`flex items-center gap-1 ${theme.textMuted} hover:${theme.accent} transition-colors`}
-                              >
-                                <FileText size={14} /> PDF
-                              </a>
-                            )}
-                            {pub.code && pub.code !== '#' && (
-                              <a
-                                href={pub.code}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={`flex items-center gap-1 ${theme.textMuted} hover:${theme.accent} transition-colors`}
-                              >
-                                <Code size={14} /> Code
-                              </a>
-                            )}
-                            {pub.abs && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setExpandedAbstractIds(prev =>
-                                    prev.includes(pub.id) ? prev.filter(x => x !== pub.id) : [...prev, pub.id]
-                                  )
-                                }
-                                className={`${canHover ? 'hidden' : ''} inline-flex items-center gap-1 px-2 py-1 rounded border ${theme.border} ${theme.cardBg} ${theme.textMuted} hover:${theme.accent} transition-colors`}
-                              >
-                                <BookOpen size={16} />
-                                <span>Abstract</span>
-                                {expandedAbstractIds.includes(pub.id) ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                              </button>
-                            )}
-                          </div>
-                        </div>
+                        {pageUrl && (
+                          <a
+                            href={pageUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Open project page for ${pub.title}`}
+                            className={`publication-preview overflow-hidden rounded border ${theme.border} hover:${theme.accent} hover:border-current focus-visible:outline-offset-2`}
+                          >
+                            <img
+                              src={`${pageUrl}preview.webp`}
+                              alt=""
+                              width={720}
+                              height={300}
+                              loading="lazy"
+                              decoding="async"
+                              className="block w-full motion-safe:transition-transform motion-safe:hover:scale-105"
+                            />
+                          </a>
+                        )}
                         {pub.abs && (
                           <>
                             <div className={`publication-abstract hidden ${canHover ? 'group-hover:block' : ''} mt-3 p-3 rounded-lg border ${theme.border} ${abstractPanelClass} shadow-sm`}>
@@ -2314,20 +2234,17 @@ export default function App() {
         [data-theme="pages"] h1 { font-size: clamp(2.35rem, 3.4vw, 3.1rem); font-weight: 400; letter-spacing: -.018em; }
         [data-theme="pages"] h2 { font-weight: 600; letter-spacing: -.012em; }
         [data-theme="pages"] h3, [data-theme="pages"] h4 { font-weight: 600; }
-        [data-theme="pages"] #about .text-justify-hyphen,
-        [data-theme="pages"] #research > div > p { font-size: clamp(17px, 1.25vw, 19px); line-height: 1.65; }
-        [data-theme="pages"] #research .text-sm.leading-relaxed,
+        [data-theme="pages"] #about .text-justify-hyphen { font-size: clamp(17px, 1.25vw, 19px); line-height: 1.65; }
         [data-theme="pages"] #news p, [data-theme="pages"] .publication-abstract p {
           font-size: 17px;
           line-height: 1.6;
         }
         [data-theme="pages"] .publication-authors { font: 17px/1.4 var(--font-page); }
         [data-theme="pages"] .publication-row h3 { letter-spacing: -.01em; }
-        [data-theme="pages"] .hero-art img, [data-theme="pages"] #research img {
+        [data-theme="pages"] .hero-art img {
           filter: saturate(.56) brightness(1.055);
         }
-        [data-theme="pages"][data-mode="dark"] .hero-art img,
-        [data-theme="pages"][data-mode="dark"] #research img { filter: saturate(.65) brightness(.88); }
+        [data-theme="pages"][data-mode="dark"] .hero-art img { filter: saturate(.65) brightness(.88); }
         .pages-veil {
           background: linear-gradient(90deg, rgb(var(--sheet) / .96), rgb(var(--sheet) / .84) 46%, rgb(var(--sheet) / .13) 76%),
                       linear-gradient(0deg, rgb(var(--sheet) / .86), transparent 22%);

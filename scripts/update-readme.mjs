@@ -127,7 +127,7 @@ const generateAutoMarkdown = async () => {
   const newsCount = await listJsonCount(path.join('content', 'news.json'));
   const publicationsCount = await listJsonCount(path.join('content', 'publications.json'));
   const blogCount = await listJsonCount(path.join('src', 'blog.json'));
-  const researchCount = await listJsonCount(path.join('content', 'research.json'));
+  const research = JSON.parse(await fs.readFile(path.join(projectRoot, 'content', 'research.json'), 'utf8'));
   const teachingCount = await listJsonCount(path.join('src', 'teaching.json'));
   const seminarsCount = await listJsonCount(path.join('src', 'seminars.json'));
   const talksCount = await listJsonCount(path.join('src', 'talks.json'));
@@ -139,7 +139,7 @@ const generateAutoMarkdown = async () => {
   const teachingPages = await listDirSample(path.join('public', 'teaching-and-seminar'));
 
   const profileFields = extractInterfaceFields(contentText, 'Profile');
-  const researchNarrativeItemFields = extractInterfaceFields(contentText, 'ResearchNarrativeItem');
+  const researchPaperFields = extractInterfaceFields(contentText, 'ResearchPaper');
   const researchContentFields = extractInterfaceFields(contentText, 'ResearchContent');
   const researchAreaFields = extractInterfaceFields(contentText, 'ResearchArea');
   const blogPostFields = extractInterfaceFields(contentText, 'BlogPost');
@@ -183,7 +183,7 @@ const generateAutoMarkdown = async () => {
   lines.push(`- content/news.json：${newsCount ?? 'unknown'} 条`);
   lines.push(`- content/publications.json：${publicationsCount ?? 'unknown'} 条`);
   lines.push(`- src/blog.json：${blogCount ?? 'unknown'} 条`);
-  lines.push(`- content/research.json：${researchCount ?? 'unknown'} 条 (Intro + Areas)`);
+  lines.push(`- content/research.json：${research.areas.length} 个主题，${Object.keys(research.papers).length} 篇论文说明`);
   lines.push(`- src/teaching.json：${teachingCount ?? 'unknown'} 条`);
   lines.push(`- src/seminars.json：${seminarsCount ?? 'unknown'} 条`);
   lines.push(`- src/talks.json：${talksCount ?? 'unknown'} 条`);
@@ -209,7 +209,7 @@ const generateAutoMarkdown = async () => {
     });
   };
   renderFields('Profile', profileFields);
-  renderFields('ResearchNarrativeItem', researchNarrativeItemFields);
+  renderFields('ResearchPaper', researchPaperFields);
   renderFields('ResearchContent', researchContentFields);
   renderFields('ResearchArea', researchAreaFields);
   renderFields('BlogPost', blogPostFields);
