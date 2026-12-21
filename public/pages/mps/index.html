@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>Provable Model Provenance Set for Large Language Models · ICLR 2027</title>
+  <meta name="description" content="Identify likely ancestors of a language model or test for evidence of reuse. Explore the MPS algorithm and its statistical guarantees.">
+  <meta property="og:title" content="Provable Model Provenance Set for Large Language Models">
+  <meta property="og:description" content="An interactive introduction to model provenance, set coverage and permutation tests. ICLR 2027.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zenghao-stat.github.io/pages/mps/">
+  <meta property="og:image" content="https://zenghao-stat.github.io/pages/mps/mps_framework.png">
+  <link rel="canonical" href="https://zenghao-stat.github.io/pages/mps/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    try { if (localStorage.getItem('mps-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
+    window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'local' } };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-svg.js"></script>
+  <script defer src="audit.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="paper-header wrap">
+    <a class="venue" href="https://iclr.cc/Conferences/2027" aria-label="ICLR 2027"><img src="iclr.svg" width="139" height="42" alt="ICLR"><span>2027</span></a>
+    <h1>Provable Model Provenance Set for Large Language Models</h1>
+    <p class="authors"><span>Xiaoqi Qiu<sup>1,*</sup></span><span><a href="https://zenghao-stat.github.io/">Hao Zeng</a><sup>1,*</sup></span><span>Zhiyu Hou<sup>1</sup></span><span>Hongxin Wei<sup>1,†</sup></span></p>
+    <p class="affiliations"><span>¹ Southern University of Science and Technology</span></p>
+    <p class="author-notes">* Equal contribution · † Corresponding author <a href="mailto:weihx@sustech.edu.cn">weihx@sustech.edu.cn</a></p>
+  </header>
+  <nav class="paper-links wrap" aria-label="Paper resources">
+    <a href="https://openreview.net/pdf?id=Cg9hNQjlg1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg>Paper</a>
+    <a href="https://openreview.net/forum?id=Cg9hNQjlg1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M21 14v7H3V3h7"/></svg>OpenReview</a>
+    <a href="https://arxiv.org/abs/2602.00772"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20M8 4l12 12"/></svg>arXiv</a>
+    <a href="#citation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v6H4zm10 0h6v6h-6zM10 11c0 5-2 7-6 7m16-7c0 5-2 7-6 7"/></svg>BibTeX</a>
+    <button type="button" id="theme-toggle" aria-label="Switch to dark theme"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+  </nav>
+  <main id="main">
+    <aside class="tldr wrap" aria-label="TL;DR"><h2>TL;DR</h2><ol>
+      <li><strong>Which models did this LLM come from?</strong> Model Provenance Set (MPS) identifies likely ancestors, including both a parent and a grandparent when the evidence supports both.</li>
+      <li><strong>What if none matches?</strong> MPS can return an empty set when it finds no significant evidence of reuse among the candidates. <a href="#audit">Try an audit ↓</a></li>
+      <li>To our knowledge, MPS is the first framework for LLM provenance to combine an empty-set option with an <strong>asymptotic coverage guarantee for all true sources</strong> in the candidate pool.</li>
+    </ol></aside>
+    <section class="abstract wrap">
+      <h2>Abstract</h2>
+      <p id="paper-abstract">A language model may go through several rounds of fine-tuning before release. An audit that reports only the closest match can miss earlier sources. We frame model provenance as a set estimation problem. Our method compares the target with a pool of candidates on the same prompts. It tests whether all remaining candidates are equally close to the target in expectation. When the test rejects this hypothesis, we select the strongest match and repeat the test on the remaining pool. Under the stated assumptions, the resulting set covers all true sources with probability approaching one. We study how well the method recovers model lineages and how often it includes unrelated models in a benchmark of 562 language models.</p>
+      <p class="source-note">Adapted from the <a href="https://openreview.net/forum?id=Cg9hNQjlg1">ICLR 2027 submission</a>. Author details follow the <a href="https://arxiv.org/abs/2602.00772">signed preprint</a>.</p>
+    </section>
+    <nav class="section-nav wrap" aria-label="Page sections"><a href="#audit">01 The question</a><a href="#method">02 Method</a><a href="#guarantee">03 Guarantees</a><a href="#evidence">04 Benchmark</a><a href="#stress">05 Stress test</a><a href="#resources">Resources</a><a href="#citation">Citation</a></nav>
+
+    <section class="wrap section-rule" id="audit">
+      <p class="eyebrow">01 / The question</p>
+      <h2>Which candidates belong in the source set?</h2>
+      <p>Suppose five models could be ancestors of a target. A stricter test requires stronger evidence to include a model. Move the slider to see when the set changes from two sources to one, then to none.</p>
+      <div class="explorer">
+        <div class="controls"><label for="alpha">Significance level α <output id="alpha-value" for="alpha">0.050</output></label>
+          <input id="alpha" type="range" min="1" max="100" step="1" value="50" aria-describedby="threshold-note">
+          <div class="ends"><span>0.001 · Stricter</span><span>0.100</span></div>
+        </div>
+        <div class="answer" aria-live="polite"><strong id="set">{B, D}</strong><div><h3 id="verdict">Two likely ancestors</h3><p id="interpretation">B and D pass the first two tests. The audit stops in the third round.</p></div></div>
+      </div>
+      <p class="source-note" id="threshold-note">Synthetic example · An empty set does not rule out a weak signal or reuse of a model outside the pool. <a href="#inputs">Inspect the calculation ↓</a></p>
+    </section>
+
+    <section class="wrap section-rule" id="method">
+      <p class="eyebrow">02 / Method</p>
+      <h2>How does MPS build the set?</h2>
+      <p>The target and its possible sources answer the same prompts. MPS uses their responses to build a matrix of distances, then tests the pool as a whole. Each time one model stands out, it moves to the source set.</p>
+      <figure class="original-figure"><a href="mps_framework.png" target="_blank" rel="noopener"><img src="mps_framework.png" width="2389" height="611" alt="Prompt responses form a distance matrix. The permutation test returns the set or selects one model and repeats."></a><figcaption><strong>Figure 1 · The test-and-exclusion loop.</strong> Orange dots mark distances to true sources. Follow the lower arrow to see how the pool changes after each selection.</figcaption></figure>
+      <nav class="section-nav" aria-label="Algorithm details"><a href="#inputs">Lines 1–2 · Inputs</a><a href="#scores">3–5 · Scores</a><a href="#permutations">6–11 · Test</a><a href="#update">12–18 · Decision</a></nav>
+      <details class="source"><summary>Algorithm 1 · View the original ICLR pseudocode</summary><a href="algorithm.png" target="_blank" rel="noopener"><img src="algorithm.png" alt="Original pseudocode for Algorithm 1. A text version follows the worked example."></a></details>
+      <h3 id="inputs">Build the distance matrix</h3>
+      <p>Start with an empty source set. For each of 12 prompts, measure the distance between each candidate’s response and the target’s response. A smaller value means a closer match. Switch rounds to see how removing one candidate changes the scores of the others.</p>
+      <div class="lab">
+        <div class="controls"><label for="cutoff">Significance level α <output id="cutoff-value" for="cutoff">0.050</output></label><input type="range" id="cutoff" min="1" max="100" value="50"></div>
+        <div class="tabs rounds" aria-label="Inspect a round" role="group"></div>
+      </div>
+      <div id="trace" aria-live="polite"></div>
+      <p class="source-note">Synthetic distances · The same audit as above, with 999 permutations per round and a fixed seed. Both sliders control the same threshold.</p>
+      <h3 id="scores">Compare candidates on a common scale</h3>
+      <p>Subtract the pool’s mean distance on each prompt from each candidate’s distance. Divide the average gap by its standard error. The smallest score identifies the strongest match.</p>
+      <div class="equation">\[d_{i,t}=L_{i,t}-\frac{1}{|\mathcal M|}\sum_{j\in\mathcal M}L_{j,t},\qquad t_i=\frac{\bar d_i}{s_i/\sqrt N}.\]</div>
+      <div id="matrix" class="table-scroll"></div>
+      <details><summary>Show all 12 prompts and the score calculation</summary><div id="raw" class="table-scroll"></div><p id="math"></p></details>
+      <h3 id="permutations">Could the minimum arise by chance?</h3>
+      <p>The joint null says that all remaining candidates have the same expected distance from the target. Under the paper’s exchangeability assumption, we can shuffle the candidate labels within each prompt. Each shuffle gives a new minimum score across the pool.</p>
+      <figure class="hist"><div id="histogram"></div><figcaption id="legend"></figcaption></figure>
+      <div class="equation" id="calculation"></div>
+      <h3 id="update">Update the set or stop</h3><p id="decision"></p>
+      <div class="round-nav"><button id="prev">← Previous round</button><button id="next">Next round →</button></div>
+      <details><summary>Full test-and-exclusion algorithm</summary><ol>
+        <li>Choose the candidate pool, target, prompts, distance function, significance level α and permutation count R. Compute the distance matrix once. Start with an empty source set.</li>
+        <li>While at least two candidates remain, center the distances within each prompt and compute each candidate’s standardized score. Record the minimum.</li>
+        <li>For each of R draws, shuffle the remaining labels within each prompt, recompute all scores and save their minimum. Count the minima at or below the observed minimum.</li>
+        <li>Compute p = (count + 1) / (R + 1). If p &gt; α, stop. Otherwise add the candidate with the smallest observed score to the source set, remove it from the pool and repeat the test.</li>
+        <li>Return the selected candidates. A lone remaining candidate is never added automatically.</li>
+      </ol></details>
+    </section>
+
+    <section class="wrap section-rule" id="guarantee">
+      <p class="eyebrow">03 / Statistical guarantees</p>
+      <h2>Finding every source and excluding false matches</h2>
+      <p>Let \(\mathcal M^*\) be the true sources in the pool and \(\widehat{\mathcal M}\) the set MPS returns. As the number of prompts and permutations grows, the paper distinguishes two guarantees.</p>
+      <div class="takeaways">
+        <article><p class="eyebrow">Theorem 3.2 · Coverage</p><h3>Include all true sources</h3><div class="equation">\[\Pr(\mathcal M^*\subseteq\widehat{\mathcal M})\to 1.\]</div><p>The distance signal must separate the true sources from the other candidates at each round. Coverage allows extra models in the set.</p></article>
+        <article><p class="eyebrow">Theorem 3.3 · Exact recovery</p><h3>Return only the true sources</h3><div class="equation">\[\liminf_{N,R\to\infty}\Pr(\widehat{\mathcal M}=\mathcal M^*)\geq 1-\alpha.\]</div><p>With the additional invariance and regularity conditions for the remaining non-sources, the limiting lower bound for exact recovery is 95% at α = 0.05.</p></article>
+      </div>
+      <p class="source-note">These are repeated-audit guarantees under the paper’s assumptions. They do not assign a probability of ancestry to an individual model.</p>
+    </section>
+
+    <section class="wrap section-rule" id="evidence">
+      <p class="eyebrow">04 / Benchmark</p>
+      <h2>How many ancestors does MPS recover?</h2>
+      <p>The study tracks 562 models with 135 million to 14 billion parameters. Token-MPS compares next-token predictions. Semantic-MPS compares the meaning of responses. Both use the same prompts.</p>
+      <figure class="original-figure"><a href="derivation_chains.png" target="_blank" rel="noopener"><img src="derivation_chains.png" width="2400" height="689" alt="Gemma and Qwen fine-tuning chains branch into several descendants. Each red target has three ancestors along its path."></a><figcaption><strong>Figure 6 · Example lineages.</strong> Follow a red target back through three ancestors. The main comparison excludes chains of this depth because only 28 were available.</figcaption></figure>
+      <div class="toolbar"><label for="level">Target coverage</label><select id="level"><option value="0.05">95%</option><option value="0.1">90%</option><option value="0.15">85%</option></select></div>
+      <figure class="original-figure"><a id="full" href="results-0.05.png" target="_blank" rel="noopener"><img id="results" src="results-0.05.png" alt="Coverage and average set size across pools of 5 to 100 candidates with zero, one or two true sources."></a><figcaption>ICLR manuscript · Main results and appendix. Select any figure to enlarge it.</figcaption></figure>
+      <p id="finding" aria-live="polite"></p>
+      <p>With no true source, any set covers all sources. The average set size then tells us how many unrelated models the audit selects.</p>
+    </section>
+
+    <section class="wrap section-rule" id="stress">
+      <p class="eyebrow">05 / Stress test</p>
+      <h2>What if the alternatives are close relatives?</h2>
+      <p>Choose how many true sources are in a pool of 20. Then vary the share of non-sources from the target’s own model family.</p>
+      <div class="explorer">
+        <div class="controls"><label for="sources">True sources</label><select id="sources"><option>0</option><option>1</option><option selected>2</option></select>
+          <label for="share">Same-family share <output id="beta" for="share"></output></label><input id="share" type="range" min="0" max="4" value="1" step="1">
+          <div class="ends"><span>0%</span><span>100%</span></div>
+        </div>
+        <div id="metrics" aria-live="polite"></div>
+      </div>
+      <p class="source-note">ICLR appendix · Token-MPS at α = 0.05, averaged over three runs. False inclusion is the fraction of non-sources selected.</p>
+      <div class="takeaways">
+        <article><p class="eyebrow">Two true sources · 30% same-family</p><h3>The set grows first</h3><p>Coverage slips from 95% to 94% as the share rises from 0% to 30%. The mean set size more than doubles, from 2.94 to 6.30.</p></article>
+        <article><p class="eyebrow">Two true sources · 70% same-family</p><h3>Coverage falls to 50%</h3><p>Close relatives can make the candidates harder to distinguish. In this setting, half the audits miss at least one true source.</p></article>
+      </div>
+    </section>
+
+    <section class="wrap section-rule resources" id="resources">
+      <p class="eyebrow">Read &amp; build</p><h2>Paper and resources</h2>
+      <a href="https://openreview.net/forum?id=Cg9hNQjlg1"><strong>OpenReview</strong><span>ICLR 2027 · Paper #33301 · Reviews and discussion ↗</span></a>
+      <a href="https://openreview.net/pdf?id=Cg9hNQjlg1"><strong>Full paper</strong><span>ICLR 2027 submission · PDF ↗</span></a>
+      <a href="https://arxiv.org/abs/2602.00772"><strong>arXiv preprint</strong><span>2602.00772 · Version history ↗</span></a>
+      <a href="/papers/2602.00772.pdf"><strong>Earlier version</strong><span>arXiv v1 · PDF ↗</span></a>
+    </section>
+    <section class="wrap section-rule citation" id="citation">
+      <div class="citation-heading"><h2>Citation</h2><button id="copy-citation" type="button">Copy BibTeX</button></div>
+      <pre id="citation-text">@inproceedings{qiu2027provable,
+  title = {Provable Model Provenance Set for Large Language Models},
+  author = {Qiu, Xiaoqi and Zeng, Hao and Hou, Zhiyu and Wei, Hongxin},
+  booktitle = {The Fifteenth International Conference on Learning Representations},
+  year = {2027},
+  url = {https://openreview.net/forum?id=Cg9hNQjlg1}
+}</pre><p id="copy-status" role="status"></p>
+    </section>
+  </main>
+  <footer class="wrap"><a href="https://zenghao-stat.github.io/">Hao Zeng ↗</a><span>Model Provenance Set · ICLR 2027</span><a href="#">Back to top ↑</a></footer>
+  <noscript><p class="wrap">Interactive examples require JavaScript. The <a href="https://openreview.net/forum?id=Cg9hNQjlg1">OpenReview page</a>, paper and original figures remain available.</p></noscript>
+</body>
+</html>

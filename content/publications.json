@@ -430,10 +430,10 @@
     "type": "Conference",
     "year": "2027",
     "month": "04",
-    "url": "https://openreview.net/forum?id=Cg9hNQjlg1",
+    "url": "/pages/mps/",
     "arxiv": "https://arxiv.org/abs/2602.00772",
     "abs": "The growing prevalence of unauthorized model usage and misattribution has increased the need for reliable model provenance analysis. Existing methods often rely on heuristic fingerprint rules without provable error control and may ignore multiple sources. We formalize the model provenance problem with a coverage guarantee at a target confidence level. We propose Model Provenance Set (MPS), a sequential test-and-exclusion method that builds a small set with provable asymptotic guarantees. Experiments show MPS reaches target coverage while limiting unrelated models.",
-    "pdf": "/papers/2602.00772.pdf",
+    "pdf": "https://openreview.net/pdf?id=Cg9hNQjlg1",
     "selected": true,
     "keywords": [
       "Large Language Models"
