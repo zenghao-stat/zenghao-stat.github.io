@@ -190,11 +190,19 @@ const PUBLICATION_STYLES = `
   @media (min-width: 1024px) {
     .publication-with-preview {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) min(15vw, 180px);
+      grid-template-columns: minmax(0, 1fr) min(22vw, 264px);
       column-gap: min(1.6vw, 24px);
-      align-items: center;
+      align-items: stretch;
     }
-    .publication-preview { display: block; width: 100%; }
+    .publication-preview { display: block; position: relative; }
+    .publication-preview img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: white;
+    }
   }
 
   .publication-row h3 { overflow-wrap: anywhere; text-wrap: pretty; }
@@ -2078,7 +2086,7 @@ export default function App() {
                               height={300}
                               loading="lazy"
                               decoding="async"
-                              className="block w-full motion-safe:transition-transform motion-safe:hover:scale-105"
+                              className="block"
                             />
                           </a>
                         )}
