@@ -1,5 +1,5 @@
 ---
-title: 'PAC-Efficient Reasoning for Large Language Models: Marginal Guarantees, Conditional Extensions, and Anytime Validity'
+title: Efficient Reasoning with Statistical Guarantees for Large Language Models
 type: Invited Talk
 type_zh: 邀请报告
 venue: 2026 ICSA China Conference
@@ -11,6 +11,6 @@ show: true
 tags:
   - Invited Talk
   - ICSA
-summary: Invited talk on PAC-efficient reasoning for large language models at Southern University of Science and Technology.
-summary_zh: 在南方科技大学作关于大语言模型 PAC 高效推理的邀请报告。
+summary: Invited talk on statistical guarantees for efficient reasoning at Southern University of Science and Technology.
+summary_zh: 在南方科技大学作关于大语言模型高效推理统计保证的邀请报告。
 ---

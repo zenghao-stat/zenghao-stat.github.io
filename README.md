@@ -68,7 +68,7 @@ npm run preview -- --host 0.0.0.0 --port 5173
 - content/research.json：5 个主题，31 篇论文说明
 - src/teaching.json：5 条
 - src/seminars.json：1 条
-- src/talks.json：20 条
+- src/talks.json：28 条
 - content/academic_service.json：2 个分组
 - src/content.ts：全站类型定义 + 数据聚合入口
 

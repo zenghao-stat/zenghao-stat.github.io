@@ -1,5 +1,237 @@
 [
   {
+    "id": "2027-04-26-poster-iclr-confidence-priors",
+    "title": "On the Pitfalls of Verbalized Confidence Priors for Calibrating Large Reasoning Models",
+    "type": "Poster",
+    "venue": "The 15th International Conference on Learning Representations (ICLR)",
+    "date": "2027-04-26",
+    "location": "California, USA",
+    "show": true,
+    "summary": "Poster on the limits of using verbalized confidence to calibrate large reasoning models at ICLR 2027.",
+    "tags": [
+      "Poster",
+      "ICLR"
+    ],
+    "i18n": {
+      "en": {
+        "title": "On the Pitfalls of Verbalized Confidence Priors for Calibrating Large Reasoning Models",
+        "type": "Poster",
+        "venue": "The 15th International Conference on Learning Representations (ICLR)",
+        "location": "California, USA",
+        "summary": "Poster on the limits of using verbalized confidence to calibrate large reasoning models at ICLR 2027."
+      },
+      "zh": {
+        "type": "海报",
+        "venue": "第 15 届国际学习表征会议（ICLR）",
+        "location": "美国加利福尼亚州",
+        "summary": "ICLR 2027 海报，研究使用语言表达的置信度先验校准大型推理模型的局限。"
+      }
+    }
+  },
+  {
+    "id": "2027-04-26-poster-iclr-crbh",
+    "title": "crBH: Conformal Top-k Selection with False Discovery Rate Control",
+    "type": "Poster",
+    "venue": "The 15th International Conference on Learning Representations (ICLR)",
+    "date": "2027-04-26",
+    "location": "California, USA",
+    "show": true,
+    "summary": "Poster on false discovery rate control for conformal top-k selection at ICLR 2027.",
+    "tags": [
+      "Poster",
+      "ICLR"
+    ],
+    "i18n": {
+      "en": {
+        "title": "crBH: Conformal Top-k Selection with False Discovery Rate Control",
+        "type": "Poster",
+        "venue": "The 15th International Conference on Learning Representations (ICLR)",
+        "location": "California, USA",
+        "summary": "Poster on false discovery rate control for conformal top-k selection at ICLR 2027."
+      },
+      "zh": {
+        "type": "海报",
+        "venue": "第 15 届国际学习表征会议（ICLR）",
+        "location": "美国加利福尼亚州",
+        "summary": "ICLR 2027 海报，研究共形 Top-k 选择中的错误发现率控制。"
+      }
+    }
+  },
+  {
+    "id": "2027-04-26-poster-iclr-provenance",
+    "title": "Provable Model Provenance Set for Large Language Models",
+    "type": "Poster",
+    "venue": "The 15th International Conference on Learning Representations (ICLR)",
+    "date": "2027-04-26",
+    "location": "California, USA",
+    "show": true,
+    "summary": "Poster on identifying the possible sources of large language models at ICLR 2027.",
+    "tags": [
+      "Poster",
+      "ICLR"
+    ],
+    "i18n": {
+      "en": {
+        "title": "Provable Model Provenance Set for Large Language Models",
+        "type": "Poster",
+        "venue": "The 15th International Conference on Learning Representations (ICLR)",
+        "location": "California, USA",
+        "summary": "Poster on identifying the possible sources of large language models at ICLR 2027."
+      },
+      "zh": {
+        "type": "海报",
+        "venue": "第 15 届国际学习表征会议（ICLR）",
+        "location": "美国加利福尼亚州",
+        "summary": "ICLR 2027 海报，研究大语言模型的来源识别。"
+      }
+    }
+  },
+  {
+    "id": "2026-12-13-invited-talk-cfe-cmstatistics",
+    "title": "Efficient Reasoning for Large Language Models: Marginal Guarantees, Conditional Extensions, and Anytime Validity",
+    "type": "Invited Talk",
+    "venue": "The 20th International Joint Conference on Computational and Financial Econometrics and Computational and Methodological Statistics (CFE-CMStatistics)",
+    "date": "2026-12-13",
+    "location": "Online (Berlin, Germany)",
+    "show": true,
+    "summary": "Invited online talk in the session “Recent Advances in Statistical Inference and Learning” at CFE-CMStatistics 2026.",
+    "tags": [
+      "Invited Talk",
+      "CFE-CMStatistics"
+    ],
+    "i18n": {
+      "en": {
+        "title": "Efficient Reasoning for Large Language Models: Marginal Guarantees, Conditional Extensions, and Anytime Validity",
+        "type": "Invited Talk",
+        "venue": "The 20th International Joint Conference on Computational and Financial Econometrics and Computational and Methodological Statistics (CFE-CMStatistics)",
+        "location": "Online (Berlin, Germany)",
+        "summary": "Invited online talk in the session “Recent Advances in Statistical Inference and Learning” at CFE-CMStatistics 2026."
+      },
+      "zh": {
+        "type": "邀请报告",
+        "venue": "第 20 届计算与金融计量经济学及计算与方法统计学国际联合会议（CFE-CMStatistics）",
+        "location": "线上（德国柏林）",
+        "summary": "在 CFE-CMStatistics 2026 的“统计推断与学习新进展”分会作线上邀请报告。"
+      }
+    }
+  },
+  {
+    "id": "2026-12-09-poster-neurips-joint-decontamination",
+    "title": "Provable Joint Decontamination for Benchmarking Multiple Large Language Models",
+    "type": "Poster",
+    "venue": "The 40th Annual Conference on Neural Information Processing Systems (NeurIPS)",
+    "date": "2026-12-09",
+    "location": "Sydney, Australia",
+    "show": true,
+    "summary": "Poster S4609 at NeurIPS 2026, with Zhenlong Liu and Hongxin Wei.",
+    "tags": [
+      "Poster",
+      "NeurIPS"
+    ],
+    "i18n": {
+      "en": {
+        "title": "Provable Joint Decontamination for Benchmarking Multiple Large Language Models",
+        "type": "Poster",
+        "venue": "The 40th Annual Conference on Neural Information Processing Systems (NeurIPS)",
+        "location": "Sydney, Australia",
+        "summary": "Poster S4609 at NeurIPS 2026, with Zhenlong Liu and Hongxin Wei."
+      },
+      "zh": {
+        "type": "海报",
+        "venue": "第 40 届神经信息处理系统大会（NeurIPS）",
+        "location": "澳大利亚悉尼",
+        "summary": "与刘真龙、魏鸿鑫合作的 NeurIPS 2026 海报，展板号为 S4609。"
+      }
+    }
+  },
+  {
+    "id": "2026-12-08-poster-neurips-pac-reasoning",
+    "title": "PAC Reasoning: Controlling the Performance Loss for Efficient Reasoning",
+    "type": "Poster",
+    "venue": "The 40th Annual Conference on Neural Information Processing Systems (NeurIPS)",
+    "date": "2026-12-08",
+    "location": "Sydney, Australia",
+    "show": true,
+    "summary": "Poster S1006 at NeurIPS 2026.",
+    "tags": [
+      "Poster",
+      "NeurIPS"
+    ],
+    "i18n": {
+      "en": {
+        "title": "PAC Reasoning: Controlling the Performance Loss for Efficient Reasoning",
+        "type": "Poster",
+        "venue": "The 40th Annual Conference on Neural Information Processing Systems (NeurIPS)",
+        "location": "Sydney, Australia",
+        "summary": "Poster S1006 at NeurIPS 2026."
+      },
+      "zh": {
+        "type": "海报",
+        "venue": "第 40 届神经信息处理系统大会（NeurIPS）",
+        "location": "澳大利亚悉尼",
+        "summary": "在 NeurIPS 2026 展示海报，展板号为 S1006。"
+      }
+    }
+  },
+  {
+    "id": "2026-12-08-poster-neurips-selective-auto-labeling",
+    "title": "Provable Selective Auto-labeling with Reliability Guarantees",
+    "type": "Poster",
+    "venue": "The 40th Annual Conference on Neural Information Processing Systems (NeurIPS)",
+    "date": "2026-12-08",
+    "location": "Sydney, Australia",
+    "show": true,
+    "summary": "Poster S1313 at NeurIPS 2026.",
+    "tags": [
+      "Poster",
+      "NeurIPS"
+    ],
+    "i18n": {
+      "en": {
+        "title": "Provable Selective Auto-labeling with Reliability Guarantees",
+        "type": "Poster",
+        "venue": "The 40th Annual Conference on Neural Information Processing Systems (NeurIPS)",
+        "location": "Sydney, Australia",
+        "summary": "Poster S1313 at NeurIPS 2026."
+      },
+      "zh": {
+        "type": "海报",
+        "venue": "第 40 届神经信息处理系统大会（NeurIPS）",
+        "location": "澳大利亚悉尼",
+        "summary": "在 NeurIPS 2026 展示海报，展板号为 S1313。"
+      }
+    }
+  },
+  {
+    "id": "2026-11-14-invited-talk-swjtu",
+    "title": "Efficient Reasoning for Large Language Models: Marginal Guarantees, Conditional Extensions, and Anytime Validity",
+    "type": "Invited Talk",
+    "venue": "2026 Workshop on Big Data Statistics Innovation and Development, Southwest Jiaotong University",
+    "date": "2026-11-14",
+    "location": "Chengdu, China",
+    "show": true,
+    "summary": "Invited talk on statistical guarantees for efficient reasoning at Southwest Jiaotong University.",
+    "tags": [
+      "Invited Talk",
+      "Statistics"
+    ],
+    "i18n": {
+      "en": {
+        "title": "Efficient Reasoning for Large Language Models: Marginal Guarantees, Conditional Extensions, and Anytime Validity",
+        "type": "Invited Talk",
+        "venue": "2026 Workshop on Big Data Statistics Innovation and Development, Southwest Jiaotong University",
+        "location": "Chengdu, China",
+        "summary": "Invited talk on statistical guarantees for efficient reasoning at Southwest Jiaotong University."
+      },
+      "zh": {
+        "type": "邀请报告",
+        "venue": "2026 年大数据统计学创新发展研讨会，西南交通大学",
+        "location": "中国成都",
+        "summary": "在西南交通大学作关于大语言模型高效推理统计保证的邀请报告。"
+      }
+    }
+  },
+  {
     "id": "2026-07-12-talk-jcsds",
     "title": "PAC-Efficient Reasoning for Large Language Models: Marginal Guarantees, Conditional Extensions, and Anytime Validity",
     "type": "Contributed Talk",
@@ -177,30 +409,30 @@
   },
   {
     "id": "2026-06-27-invited-talk-icsa",
-    "title": "PAC-Efficient Reasoning for Large Language Models: Marginal Guarantees, Conditional Extensions, and Anytime Validity",
+    "title": "Efficient Reasoning with Statistical Guarantees for Large Language Models",
     "type": "Invited Talk",
     "venue": "2026 ICSA China Conference",
     "date": "2026-06-27",
     "location": "Shenzhen, China",
     "show": true,
-    "summary": "Invited talk on PAC-efficient reasoning for large language models at Southern University of Science and Technology.",
+    "summary": "Invited talk on statistical guarantees for efficient reasoning at Southern University of Science and Technology.",
     "tags": [
       "Invited Talk",
       "ICSA"
     ],
     "i18n": {
       "en": {
-        "title": "PAC-Efficient Reasoning for Large Language Models: Marginal Guarantees, Conditional Extensions, and Anytime Validity",
+        "title": "Efficient Reasoning with Statistical Guarantees for Large Language Models",
         "type": "Invited Talk",
         "venue": "2026 ICSA China Conference",
         "location": "Shenzhen, China",
-        "summary": "Invited talk on PAC-efficient reasoning for large language models at Southern University of Science and Technology."
+        "summary": "Invited talk on statistical guarantees for efficient reasoning at Southern University of Science and Technology."
       },
       "zh": {
         "type": "邀请报告",
         "venue": "2026 ICSA 中国会议",
         "location": "中国深圳",
-        "summary": "在南方科技大学作关于大语言模型 PAC 高效推理的邀请报告。"
+        "summary": "在南方科技大学作关于大语言模型高效推理统计保证的邀请报告。"
       }
     }
   },
