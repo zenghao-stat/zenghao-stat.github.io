@@ -11,7 +11,7 @@
 
 - 构建：Vite + TypeScript
 - 框架：React 18
-- UI：Tailwind CSS（通过 `index.html` 引入 CDN 版本），图标来自 `lucide-react`
+- Vite 在构建时生成 Tailwind CSS，图标来自 `lucide-react`。
 - 数据入口：`src/content.ts` 导出 `HAO_DATA`；它会聚合 `content/` 下的手工内容源，并读取由 Markdown 自动生成的 `src/blog.json`、`src/teaching.json`、`src/seminars.json`、`src/talks.json`
 
 核心渲染逻辑集中在 [App.tsx](file:///Users/zengh/PAR/Resource/L04%20Profile%20%E4%B8%AA%E4%BA%BA%E6%A1%A3%E6%A1%88/academic_personal_website/zenghao-stat.github.io/src/App.tsx)。
@@ -211,7 +211,9 @@ npm run preview -- --host 0.0.0.0 --port 5173
 
 ## 网站包含哪些页面/区块（以及实现效果）
 
-站点顶部导航是锚点跳转（`#about/#news/#publications/#teaching/#seminar/#talks/#service`），移动端有折叠菜单。
+首页顶部导航使用页内锚点，移动端有折叠菜单。首页的姓名、简介、栏目标题和页脚沿用原有内容，不添加独立栏目入口。
+
+`npm run build` 会预渲染英文首页和五个独立栏目 `/news/`、`/research/`、`/publications/`、`/teaching/`、`/talks/`，并生成 `sitemap.xml` 和 `robots.txt`。这些栏目可以通过网址或搜索结果访问。`src/site.ts` 维护页面标题和搜索摘要，`src/entry-server.tsx` 生成结构化数据。`Zeng Hao` 作为检索用的姓名写法保留在元数据中。
 
 ### 主题切换（样式）
 

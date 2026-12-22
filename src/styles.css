@@ -12,6 +12,9 @@
     flex-wrap: wrap;
     gap: .5rem 1rem;
   }
+  #root .section-links > div {
+    flex-wrap: wrap;
+  }
   #root nav > div {
     height: auto;
     flex-wrap: wrap;

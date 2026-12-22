@@ -33,17 +33,23 @@ const site = {
   name: profile.name,
   alternateName: [`${profile.name} (${profile.cnName})`, familyNameFirst, profile.cnName],
   publisher: { '@id': author['@id'] },
+  hasPart: pagePaths.filter(path => path !== '/').map(path => ({
+    '@type': 'CollectionPage',
+    '@id': absolute(`${path}#webpage`),
+    name: pages[path].label,
+    url: absolute(path),
+  })),
 };
 
 function PageHead({ path }: { path: PagePath }) {
   const { title, description } = pages[path];
-  const isProfile = path === '/' || path === '/zh/';
+  const isProfile = path === '/';
   const url = absolute(path);
   const page = {
     '@type': isProfile ? 'ProfilePage' : 'CollectionPage',
     '@id': `${url}#webpage`,
     url, name: title, description,
-    inLanguage: path === '/zh/' ? 'zh-Hans' : 'en',
+    inLanguage: 'en',
     isPartOf: { '@id': site['@id'] },
     ...(isProfile ? { mainEntity: { '@id': author['@id'] } } : { author: { '@id': author['@id'] } }),
   };
@@ -54,11 +60,6 @@ function PageHead({ path }: { path: PagePath }) {
       <meta name="description" content={description} />
       <meta name="author" content={profile.name} />
       <link rel="canonical" href={url} />
-      {isProfile && <>
-        <link rel="alternate" hrefLang="en" href={absolute('/')} />
-        <link rel="alternate" hrefLang="zh-Hans" href={absolute('/zh/')} />
-        <link rel="alternate" hrefLang="x-default" href={absolute('/')} />
-      </>}
       <meta property="og:site_name" content={site.name} />
       <meta property="og:type" content={isProfile ? 'profile' : 'website'} />
       <meta property="og:title" content={title} />
@@ -77,7 +78,6 @@ export function renderPage(template: string, path: PagePath) {
   const head = renderToStaticMarkup(<PageHead path={path} />);
   const body = renderToString(<App path={path} builtOn={builtOn} />);
   return template
-    .replace('<html lang="en">', path === '/zh/' ? '<html lang="zh-Hans">' : '<html lang="en">')
     .replace('<!--page-head-->', () => head)
     .replace('<div id="root"><!--page-content--></div>', () =>
       `<div id="root" data-built-on="${builtOn}">${body}</div>`);

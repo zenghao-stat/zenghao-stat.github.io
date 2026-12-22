@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   Code,
@@ -22,15 +22,16 @@ import {
   Merge,
   ArrowLeftRight,
   RotateCcw,
-  ArrowUpRight,
   ChevronDown,
   ChevronUp
 } from 'lucide-react';
 
 import { HAO_DATA, type Publication } from './content';
 import { ResearchAtlas } from './ResearchAtlas';
-import { familyNameFirst, pages, pagePaths, publicationLink, type PagePath } from './site';
-import { ChineseProfile, ResearchDirectory } from './ProfilePages';
+import { pages, pagePaths, publicationLink, type PagePath } from './site';
+import { ResearchDirectory } from './ProfilePages';
+
+const useHydrationEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 const SHOW_BLOG_ENTRY = false;
 const NEWS_ICONS = {
@@ -527,7 +528,6 @@ const TOP_VENUE_RULES: TopVenueRule[] = [
 
 export default function App({ path, builtOn }: { path: PagePath; builtOn: string }) {
   const home = path === '/';
-  const chinese = path === '/zh/';
   const [interactive, setInteractive] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isNightByTime = () => {
@@ -594,8 +594,18 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
   const secondaryText = isPages ? theme.textMuted : isNightTheme ? 'text-slate-300' : 'text-slate-600';
   const lastIsNightRef = useRef(isNightByTime());
 
-  // 首次渲染与静态 HTML 一致。读完偏好后再允许写回，避免覆盖回访者的设置。
   useEffect(() => {
+    if (!home || !useZineLayout) return;
+
+    Object.values(ZINE_HERO_IMAGES).forEach(src => {
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = src;
+    });
+  }, [home, useZineLayout]);
+
+  // 首次渲染与静态 HTML 一致。读完偏好后再允许写回，避免覆盖回访者的设置。
+  useHydrationEffect(() => {
     setSelectedTheme(loadInitialTheme());
     setStandardFont(loadInitialFontMode('haozeng_font', 'sans'));
     setPagesFont(loadInitialFontMode('haozeng_pages_font', 'serif'));
@@ -1055,19 +1065,14 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
                 className={canHover ? 'group relative inline-flex' : undefined}
                 title={!canHover ? fallbackTitle : undefined}
               >
-                <a
-                  href={publicationLink(targetId)}
-                  aria-label={seg.pubs[0].pub.title}
-                  onClick={event => {
-                    if (!home || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                    event.preventDefault();
-                    jumpToPublication(targetId);
-                  }}
+                <button
+                  type="button"
+                  onClick={() => jumpToPublication(targetId)}
                   onMouseEnter={(event) => updateTooltipAlign(event.currentTarget)}
                   className={`text-sm font-semibold ${theme.textMuted} hover:${theme.accent} transition-colors font-sans`}
                 >
                   {label}
-                </a>
+                </button>
                 {canHover && (
                   <span
                     className={`pointer-events-none absolute ${tooltipAlign === 'right' ? 'right-0' : 'left-0'} top-full mt-2 hidden group-hover:block z-20 ${theme.cardBg} border ${theme.border} shadow-sm rounded-xl px-4 py-3 text-sm leading-relaxed ${theme.text} min-w-[280px] max-w-2xl whitespace-normal`}
@@ -1110,19 +1115,8 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
     { label: 'Awards', href: '#awards' },
   ];
 
-  const chineseLabels: Record<PagePath, string> = {
-    '/': 'English', '/zh/': '中文主页', '/news/': '新闻', '/research/': '研究方向',
-    '/publications/': '论文', '/teaching/': '教学与研讨班', '/talks/': '学术报告',
-  };
-  const directory = pagePaths.map(href => ({ href, label: chinese ? chineseLabels[href] : pages[href].label }));
-  const navigation = home ? navItems : directory;
-  const sectionTitle = (href: PagePath, label: string, className: string) => home ? (
-    <h2 className={className}>
-      <a href={href} className="inline-flex items-baseline gap-2 hover:underline underline-offset-4">
-        {label}<ArrowUpRight size={17} className={theme.accent} aria-hidden="true" />
-      </a>
-    </h2>
-  ) : <h1 className={className}>{label}</h1>;
+  const navigation = home ? navItems : pagePaths.map(href => ({ href, label: pages[href].label }));
+  const SectionHeading = home ? 'h2' : 'h1';
 
   const todayKey = (() => {
     if (!interactive) return builtOn;
@@ -1231,7 +1225,7 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
     <div data-theme={currentTheme} data-mode={isNightTheme ? 'dark' : 'light'} className={`min-h-screen ${theme.bg} ${theme.text} transition-colors duration-500`}>
       <style>{PUBLICATION_STYLES}</style>
       {/* 导航栏 - 参考项目的简洁风格 */}
-      <nav aria-label={chinese ? '站内导航' : 'Main'} className={`sticky top-0 z-40 w-full border-b ${theme.border} ${theme.navBg} backdrop-blur-md transition-colors duration-300`}>
+      <nav className={`sticky top-0 z-40 w-full border-b ${theme.border} ${theme.navBg} backdrop-blur-md transition-colors duration-300`}>
         <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Logo */}
           <a href={home ? '#about' : '/'} className="flex min-w-0 items-center gap-2 group">
@@ -1242,7 +1236,7 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
 
           {/* 桌面导航 */}
           <div className="section-links hidden lg:flex items-center gap-4">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <div className="flex items-center gap-6">
               {navigation.map((item) => (
                 <a
                   key={item.label}
@@ -1371,7 +1365,7 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
             </button>
             <button
               className={`p-2 ${theme.textMuted}`}
-              aria-label={chinese ? '站内导航' : 'Menu'}
+              aria-label="Menu"
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
@@ -1408,19 +1402,25 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
       </nav>
 
       <main>
-        {chinese && <ChineseProfile publications={allPublicationsSorted} theme={theme} />}
-        {path === '/research/' && <ResearchDirectory publications={allPublicationsSorted} theme={theme} />}
+        {path === '/research/' && <ResearchDirectory theme={theme} />}
         {/* Hero 区域 - 参考项目的左右布局 */}
         {home && (useZineLayout ? (
           <section id="about" className={`relative overflow-hidden border-b ${theme.border} pt-12 pb-16 lg:pt-24 lg:pb-20`}>
             <>
               <div className="hero-art absolute inset-0" aria-hidden="true">
-                <img
-                  src={isNightTheme ? ZINE_HERO_IMAGES.dark : ZINE_HERO_IMAGES.light}
-                  alt=""
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover object-center"
-                />
+                {(Object.entries(ZINE_HERO_IMAGES) as Array<[keyof typeof ZINE_HERO_IMAGES, string]>).map(([mode, src]) => (
+                  <img
+                    key={mode}
+                    src={src}
+                    alt=""
+                    aria-hidden="true"
+                    decoding="async"
+                    loading="eager"
+                    className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-300 ${
+                      (isNightTheme ? 'dark' : 'light') === mode ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                ))}
               </div>
               <div
                 className={`absolute inset-0 ${isPages ? 'pages-veil' : isNightTheme
@@ -1443,7 +1443,7 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
                     <div className="min-w-0 pt-1">
                       <h1 className={`text-3xl lg:text-4xl font-bold font-serif ${theme.text} tracking-tight mb-2 flex flex-col gap-1`}>
                         <span>{HAO_DATA.profile.name}</span>
-                        <span className={`text-xl lg:text-2xl font-normal ${theme.textMuted}`}><span lang="zh-Hans">{HAO_DATA.profile.cnName}</span> · {familyNameFirst}</span>
+                        <span className={`text-xl lg:text-2xl font-normal ${theme.textMuted}`}>{HAO_DATA.profile.cnName}</span>
                       </h1>
                       <p className={`text-base sm:text-lg ${theme.textMuted} flex items-center gap-2`}>
                         <GraduationCap size={18} />
@@ -1489,7 +1489,6 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
                     >
                       <Mail size={16} /> Email
                     </a>
-                    <a href="/zh/" lang="zh-Hans" className={`self-center px-2 text-sm hover:underline ${theme.accent}`}>中文主页</a>
                   </div>
 
                   <div className={`pt-6 border-t ${theme.border}`}>
@@ -1546,7 +1545,7 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
                   <div>
                   <h1 className={`${useZineLayout ? 'text-3xl lg:text-4xl' : 'text-4xl lg:text-5xl'} font-bold font-serif ${theme.text} tracking-tight mb-2 flex flex-col gap-1`}>
                     <span>{HAO_DATA.profile.name}</span>
-                    <span className={`text-2xl lg:text-3xl font-normal ${theme.textMuted}`}><span lang="zh-Hans">{HAO_DATA.profile.cnName}</span> · {familyNameFirst}</span>
+                    <span className={`${useZineLayout ? 'text-xl lg:text-2xl' : 'text-2xl lg:text-3xl'} font-normal ${theme.textMuted}`}>{HAO_DATA.profile.cnName}</span>
                   </h1>
                   {/* 座右铭 - 弱化颜色 */}
                   {!useZineLayout && (
@@ -1598,7 +1597,6 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
                   >
                     <Mail size={16} /> Email
                   </a>
-                  <a href="/zh/" lang="zh-Hans" className={`self-center px-2 text-sm hover:underline ${theme.accent}`}>中文主页</a>
                 </div>
 
                 {/* 研究兴趣标签 */}
@@ -1627,7 +1625,7 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
         {(home || path === '/news/') && (
         <section id="news" className={`py-16 ${theme.bgAlt} transition-colors duration-300`}>
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            {sectionTitle('/news/', 'News', `text-3xl font-bold font-serif ${theme.text} mb-10`)}
+            <SectionHeading className={`text-3xl font-bold font-serif ${theme.text} mb-10`}>News</SectionHeading>
             <div id="news-timeline" className={`space-y-0 border-l ${theme.border} ml-3`}>
               {visibleNews.map((item, i) => {
                 const { icon: NewsIcon, label } = NEWS_ICONS[item.type];
@@ -1694,9 +1692,6 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
                 ))}
               </>
             )}
-            <a href="/research/" className={`inline-flex items-center gap-1 mt-4 font-sans text-sm hover:underline ${theme.accent}`}>
-              Research by topic <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
           </div>
         </section>
         )}
@@ -1710,7 +1705,7 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
               <div className="space-y-8">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1 md:flex-[0_0_360px]">
-                    {sectionTitle('/publications/', 'Publications', `text-3xl font-bold font-serif ${theme.text}`)}
+                    <SectionHeading className={`text-3xl font-bold font-serif ${theme.text}`}>Publications</SectionHeading>
                     <p className={`text-xs ${theme.textMuted} font-sans`}>
                       <span className="inline-flex items-center gap-1" title="First author">
                         <span>†</span> first author/equal contribution
@@ -2170,7 +2165,7 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
         {(home || path === '/teaching/') && <>
         <section id="teaching" className={`py-16 ${theme.bgAlt} border-t ${theme.border} transition-colors duration-300`}>
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            {sectionTitle('/teaching/', 'Teaching', `text-3xl font-bold font-serif ${theme.text} mb-10`)}
+            <SectionHeading className={`text-3xl font-bold font-serif ${theme.text} mb-10`}>Teaching</SectionHeading>
             <div className="grid md:grid-cols-2 gap-6">
               {HAO_DATA.teaching.map((teach) => (
                 <div key={teach.id} className={`${theme.cardBg} border ${theme.border} p-6 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 flex flex-col`}>
@@ -2253,7 +2248,7 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
         {(home || path === '/talks/') && (
         <section id="talks" className={`py-16 ${theme.bg} border-t ${theme.border} transition-colors duration-300`}>
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            {sectionTitle('/talks/', 'Talks and Presentations', `text-3xl font-bold font-serif ${theme.text} mb-10`)}
+            <SectionHeading className={`text-3xl font-bold font-serif ${theme.text} mb-10`}>Talks and Presentations</SectionHeading>
             <div className="space-y-12">
               {upcomingTalks.length > 0 && (
                 <div>
@@ -2381,14 +2376,9 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
         <div className={`container mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center text-sm ${theme.textMuted} font-sans`}>
           <div className="text-center md:text-left space-y-1">
             <p>&copy; 2026 Hao Zeng. All rights reserved.</p>
-            <p>{chinese ? '更新于' : 'Updated on'} <time dateTime={builtOn}>{builtOn}</time></p>
+            <p>Updated at 2026-12-18.</p>
           </div>
-          <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 my-4 md:my-0">
-            {directory.filter(item => item.href !== path).map(item => (
-              <a key={item.href} href={item.href} className={`hover:${theme.text} hover:underline`}>{item.label}</a>
-            ))}
-          </div>
-          <div className="flex shrink-0 gap-4">
+          <div className="flex gap-4 mt-4 md:mt-0">
             <a href={HAO_DATA.profile.googleScholar} target="_blank" rel="noopener noreferrer" className={`hover:${theme.text} transition-colors`}>Google Scholar</a>
             <a href={HAO_DATA.profile.github} target="_blank" rel="noopener noreferrer" className={`hover:${theme.text} transition-colors`}>GitHub</a>
           </div>

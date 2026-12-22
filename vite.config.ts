@@ -3,6 +3,8 @@ import tailwindcss from 'tailwindcss';
 
 export default defineConfig({
   base: '/',
+  // 保留 Tailwind 生成的原始颜色和透明度，避免压缩时改变半透明导航栏的底色。
+  build: { cssMinify: false },
   css: { postcss: { plugins: [tailwindcss()] } },
   plugins: [{
     name: 'preview-static-pages',
