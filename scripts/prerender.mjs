@@ -1,4 +1,4 @@
-import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createServer } from 'vite';
 
@@ -10,17 +10,13 @@ const vite = await createServer({
   optimizeDeps: { noDiscovery: true },
 });
 try {
-  const { renderPage, pagePaths, sitemapPaths, absolute } = await vite.ssrLoadModule('/src/entry-server.tsx');
+  const { renderPage, sitemapPaths, absolute } = await vite.ssrLoadModule('/src/entry-server.tsx');
   const template = await readFile('dist/index.html', 'utf8');
-  for (const path of pagePaths) {
-    const html = renderPage(template, path);
-    if (!html.includes('<main>') || !html.includes('<link rel="canonical"') || !html.includes('<h1')) {
-      throw new Error(`静态页面生成失败 ${path}`);
-    }
-    const dir = join('dist', path);
-    await mkdir(dir, { recursive: true });
-    await writeFile(join(dir, 'index.html'), html);
+  const html = renderPage(template);
+  if (!html.includes('<main>') || !html.includes('<link rel="canonical"') || !html.includes('<h1')) {
+    throw new Error('首页预渲染失败');
   }
+  await writeFile('dist/index.html', html);
 
   const entries = [];
   for (const path of new Set(sitemapPaths)) {
@@ -33,7 +29,7 @@ ${entries.join('\n')}
 </urlset>
 `);
   await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${absolute('/sitemap.xml')}\n`);
-  console.log(`已预渲染 ${pagePaths.length} 个页面，站点地图收录 ${entries.length} 个地址。`);
+  console.log(`已预渲染首页，站点地图收录 ${entries.length} 个地址。`);
 } finally {
   await vite.close();
 }

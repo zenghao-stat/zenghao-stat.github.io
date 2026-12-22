@@ -211,9 +211,9 @@ npm run preview -- --host 0.0.0.0 --port 5173
 
 ## 网站包含哪些页面/区块（以及实现效果）
 
-首页顶部导航使用页内锚点，移动端有折叠菜单。首页的姓名、简介、栏目标题和页脚沿用原有内容，不添加独立栏目入口。
+首页的九个栏目都使用页内锚点，移动端有折叠菜单。直接打开 `/#publications` 会定位到首页的论文区。导航链接和结构化数据共用 `src/App.tsx` 中的 `navItems`，各栏目没有单独的页面。
 
-`npm run build` 会预渲染英文首页和五个独立栏目 `/news/`、`/research/`、`/publications/`、`/teaching/`、`/talks/`，并生成 `sitemap.xml` 和 `robots.txt`。这些栏目可以通过网址或搜索结果访问。`src/site.ts` 维护页面标题和搜索摘要，`src/entry-server.tsx` 生成结构化数据。`Zeng Hao` 作为检索用的姓名写法保留在元数据中。
+`npm run build` 会预渲染英文首页，并生成 `sitemap.xml` 和 `robots.txt`。站点地图收录首页和原有的论文项目、课程及研讨班详情页。`src/site.ts` 维护首页标题和搜索摘要，`src/entry-server.tsx` 生成结构化数据。`Zeng Hao` 作为检索用的姓名写法保留在元数据中。
 
 ### 主题切换（样式）
 

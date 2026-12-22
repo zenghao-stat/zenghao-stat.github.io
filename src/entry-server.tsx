@@ -1,7 +1,7 @@
 import { renderToStaticMarkup, renderToString } from 'react-dom/server';
-import App from './App';
+import App, { navItems } from './App';
 import { HAO_DATA } from './content';
-import { familyNameFirst, pages, pagePaths, type PagePath } from './site';
+import { familyNameFirst, homepage } from './site';
 
 const { profile, publications, teaching, seminars } = HAO_DATA;
 const absolute = (path: string) => new URL(path, profile.siteUrl).href;
@@ -33,25 +33,24 @@ const site = {
   name: profile.name,
   alternateName: [`${profile.name} (${profile.cnName})`, familyNameFirst, profile.cnName],
   publisher: { '@id': author['@id'] },
-  hasPart: pagePaths.filter(path => path !== '/').map(path => ({
-    '@type': 'CollectionPage',
-    '@id': absolute(`${path}#webpage`),
-    name: pages[path].label,
-    url: absolute(path),
-  })),
 };
 
-function PageHead({ path }: { path: PagePath }) {
-  const { title, description } = pages[path];
-  const isProfile = path === '/';
-  const url = absolute(path);
+function PageHead() {
+  const { title, description } = homepage;
+  const url = profile.siteUrl;
   const page = {
-    '@type': isProfile ? 'ProfilePage' : 'CollectionPage',
-    '@id': `${url}#webpage`,
+    '@type': 'ProfilePage',
+    '@id': absolute('#webpage'),
     url, name: title, description,
     inLanguage: 'en',
     isPartOf: { '@id': site['@id'] },
-    ...(isProfile ? { mainEntity: { '@id': author['@id'] } } : { author: { '@id': author['@id'] } }),
+    mainEntity: { '@id': author['@id'] },
+    hasPart: navItems.map(({ label, href }) => ({
+      '@type': 'WebPageElement',
+      '@id': absolute(href),
+      name: label,
+      url: absolute(href),
+    })),
   };
   const graph = { '@context': 'https://schema.org', '@graph': [site, author, page] };
   return (
@@ -61,7 +60,7 @@ function PageHead({ path }: { path: PagePath }) {
       <meta name="author" content={profile.name} />
       <link rel="canonical" href={url} />
       <meta property="og:site_name" content={site.name} />
-      <meta property="og:type" content={isProfile ? 'profile' : 'website'} />
+      <meta property="og:type" content="profile" />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={url} />
@@ -73,20 +72,20 @@ function PageHead({ path }: { path: PagePath }) {
   );
 }
 
-export function renderPage(template: string, path: PagePath) {
+export function renderPage(template: string) {
   const builtOn = new Date().toISOString().slice(0, 10);
-  const head = renderToStaticMarkup(<PageHead path={path} />);
-  const body = renderToString(<App path={path} builtOn={builtOn} />);
+  const head = renderToStaticMarkup(<PageHead />);
+  const body = renderToString(<App builtOn={builtOn} />);
   return template
     .replace('<!--page-head-->', () => head)
     .replace('<div id="root"><!--page-content--></div>', () =>
       `<div id="root" data-built-on="${builtOn}">${body}</div>`);
 }
 
-// 只列出公开栏目及其实际链接的详情页。博客入口关闭时不主动提交博客。
+// 页内锚点共用首页的规范网址，站点地图只收录首页及原有详情页。
 export const sitemapPaths = [
-  ...pagePaths,
+  '/',
   ...publications.flatMap(p => p.url?.startsWith('/pages/') ? [p.url] : []),
   ...[...teaching, ...seminars].flatMap(item => item.permalink ? [item.permalink] : []),
 ];
-export { pagePaths, absolute };
+export { absolute };

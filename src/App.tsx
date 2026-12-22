@@ -28,10 +28,21 @@ import {
 
 import { HAO_DATA, type Publication } from './content';
 import { ResearchAtlas } from './ResearchAtlas';
-import { pages, pagePaths, publicationLink, type PagePath } from './site';
-import { ResearchDirectory } from './ProfilePages';
 
 const useHydrationEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+// 导航和搜索元数据共用首页已有的九个页内锚点。
+export const navItems = [
+  { label: 'About', href: '#about' },
+  { label: 'News', href: '#news' },
+  { label: 'Research', href: '#research' },
+  { label: 'Publications', href: '#publications' },
+  { label: 'Teaching', href: '#teaching' },
+  { label: 'Seminar', href: '#seminar' },
+  { label: 'Talks', href: '#talks' },
+  { label: 'Service', href: '#service' },
+  { label: 'Awards', href: '#awards' },
+];
 
 const SHOW_BLOG_ENTRY = false;
 const NEWS_ICONS = {
@@ -526,8 +537,7 @@ const TOP_VENUE_RULES: TopVenueRule[] = [
   },
 ];
 
-export default function App({ path, builtOn }: { path: PagePath; builtOn: string }) {
-  const home = path === '/';
+export default function App({ builtOn }: { builtOn: string }) {
   const [interactive, setInteractive] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isNightByTime = () => {
@@ -567,7 +577,7 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
   const [standardFont, setStandardFont] = useState<FontMode>('sans');
   const [pagesFont, setPagesFont] = useState<FontMode>('serif');
   const [fontMenuOpen, setFontMenuOpen] = useState(false);
-  const [selectedOnly, setSelectedOnly] = useState(home);
+  const [selectedOnly, setSelectedOnly] = useState(true);
   const [activeAuthorRoleFilters, setActiveAuthorRoleFilters] = useState<AuthorRoleFilter[]>([]);
   const [activeTypeFilter, setActiveTypeFilter] = useState<PubType | null>(null);
   const [activeYearFilter, setActiveYearFilter] = useState<YearFilter | null>(null);
@@ -595,14 +605,14 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
   const lastIsNightRef = useRef(isNightByTime());
 
   useEffect(() => {
-    if (!home || !useZineLayout) return;
+    if (!useZineLayout) return;
 
     Object.values(ZINE_HERO_IMAGES).forEach(src => {
       const image = new Image();
       image.decoding = 'async';
       image.src = src;
     });
-  }, [home, useZineLayout]);
+  }, [useZineLayout]);
 
   // 首次渲染与静态 HTML 一致。读完偏好后再允许写回，避免覆盖回访者的设置。
   useHydrationEffect(() => {
@@ -672,7 +682,7 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
   };
 
   const clearFilters = () => {
-    setSelectedOnly(home);
+    setSelectedOnly(true);
     setActiveAuthorRoleFilters([]);
     setActiveTypeFilter(null);
     setActiveYearFilter(null);
@@ -1102,22 +1112,6 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
 
   const featuredBlogPost = SHOW_BLOG_ENTRY ? HAO_DATA.blog[0] : undefined;
 
-  // 导航项
-  const navItems = [
-    { label: 'About', href: '#about' },
-    { label: 'News', href: '#news' },
-    { label: 'Research', href: '#research' },
-    { label: 'Publications', href: '#publications' },
-    { label: 'Teaching', href: '#teaching' },
-    { label: 'Seminar', href: '#seminar' },
-    { label: 'Talks', href: '#talks' },
-    { label: 'Service', href: '#service' },
-    { label: 'Awards', href: '#awards' },
-  ];
-
-  const navigation = home ? navItems : pagePaths.map(href => ({ href, label: pages[href].label }));
-  const SectionHeading = home ? 'h2' : 'h1';
-
   const todayKey = (() => {
     if (!interactive) return builtOn;
     const now = new Date();
@@ -1179,12 +1173,12 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
   };
 
   const newsLimit = 5;
-  const visibleNews = !home || showAllNews ? HAO_DATA.news : HAO_DATA.news.slice(0, newsLimit);
+  const visibleNews = showAllNews ? HAO_DATA.news : HAO_DATA.news.slice(0, newsLimit);
   const visibleTalks = HAO_DATA.talks.filter(talk => talk.show !== false);
   const isUpcoming = (talk: typeof visibleTalks[number]) => talk.date.slice(-10) >= todayKey;
   const upcomingTalks = visibleTalks.filter(isUpcoming);
   const pastTalks = visibleTalks.filter(talk => !isUpcoming(talk));
-  const visiblePastTalks = !home || showAllPastTalks ? pastTalks : pastTalks.slice(0, 5);
+  const visiblePastTalks = showAllPastTalks ? pastTalks : pastTalks.slice(0, 5);
   const hiddenPastTalkCount = Math.max(0, pastTalks.length - visiblePastTalks.length);
 
   const renderTalkDate = (date: string) => {
@@ -1213,7 +1207,6 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
                 <span>@ {talk.venue}</span>
                 <span className="flex items-center gap-1"><MapPin size={12} /> {talk.location}</span>
               </div>
-              {!home && talk.summary && <p className={`mt-2 max-w-3xl leading-relaxed ${mainText}`}>{talk.summary}</p>}
             </div>
           </div>
         </div>
@@ -1225,10 +1218,10 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
     <div data-theme={currentTheme} data-mode={isNightTheme ? 'dark' : 'light'} className={`min-h-screen ${theme.bg} ${theme.text} transition-colors duration-500`}>
       <style>{PUBLICATION_STYLES}</style>
       {/* 导航栏 - 参考项目的简洁风格 */}
-      <nav className={`sticky top-0 z-40 w-full border-b ${theme.border} ${theme.navBg} backdrop-blur-md transition-colors duration-300`}>
+      <nav aria-label="Page sections" className={`sticky top-0 z-40 w-full border-b ${theme.border} ${theme.navBg} backdrop-blur-md transition-colors duration-300`}>
         <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Logo */}
-          <a href={home ? '#about' : '/'} className="flex min-w-0 items-center gap-2 group">
+          <a href="#about" className="flex min-w-0 items-center gap-2 group">
             <span className={`whitespace-nowrap text-base sm:text-lg font-bold font-serif ${theme.text}`}>
               {HAO_DATA.profile.name} <span className={theme.textMuted}>{HAO_DATA.profile.cnName}</span>
             </span>
@@ -1237,12 +1230,11 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
           {/* 桌面导航 */}
           <div className="section-links hidden lg:flex items-center gap-4">
             <div className="flex items-center gap-6">
-              {navigation.map((item) => (
+              {navItems.map((item) => (
                 <a
                   key={item.label}
                   href={item.href}
-                  aria-current={path === item.href ? 'page' : undefined}
-                  className={`text-sm font-medium ${path === item.href ? theme.accent + ' underline underline-offset-4' : theme.textMuted} hover:${theme.text} transition-colors`}
+                  className={`text-sm font-medium ${theme.textMuted} hover:${theme.text} transition-colors`}
                 >
                   {item.label}
                 </a>
@@ -1386,11 +1378,10 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
         {/* 移动端菜单 */}
         {mobileMenuOpen && (
           <div className={`lg:hidden ${theme.bg} border-b ${theme.border} px-4 py-4 space-y-2`}>
-            {navigation.map((item) => (
+            {navItems.map((item) => (
               <a
                 key={item.label}
                 href={item.href}
-                aria-current={path === item.href ? 'page' : undefined}
                 onClick={() => setMobileMenuOpen(false)}
                 className={`block py-2 ${theme.textMuted} hover:${theme.text}`}
               >
@@ -1402,10 +1393,9 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
       </nav>
 
       <main>
-        {path === '/research/' && <ResearchDirectory theme={theme} />}
         {/* Hero 区域 - 参考项目的左右布局 */}
-        {home && (useZineLayout ? (
-          <section id="about" className={`relative overflow-hidden border-b ${theme.border} pt-12 pb-16 lg:pt-24 lg:pb-20`}>
+        {useZineLayout ? (
+          <section id="about" aria-labelledby="about-heading" className={`relative overflow-hidden border-b ${theme.border} pt-12 pb-16 lg:pt-24 lg:pb-20`}>
             <>
               <div className="hero-art absolute inset-0" aria-hidden="true">
                 {(Object.entries(ZINE_HERO_IMAGES) as Array<[keyof typeof ZINE_HERO_IMAGES, string]>).map(([mode, src]) => (
@@ -1441,7 +1431,7 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
                       />
                     </div>
                     <div className="min-w-0 pt-1">
-                      <h1 className={`text-3xl lg:text-4xl font-bold font-serif ${theme.text} tracking-tight mb-2 flex flex-col gap-1`}>
+                      <h1 id="about-heading" className={`text-3xl lg:text-4xl font-bold font-serif ${theme.text} tracking-tight mb-2 flex flex-col gap-1`}>
                         <span>{HAO_DATA.profile.name}</span>
                         <span className={`text-xl lg:text-2xl font-normal ${theme.textMuted}`}>{HAO_DATA.profile.cnName}</span>
                       </h1>
@@ -1514,7 +1504,7 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
             </>
           </section>
         ) : (
-          <section id="about" className="pt-12 pb-16 lg:pt-24 lg:pb-20">
+          <section id="about" aria-labelledby="about-heading" className="pt-12 pb-16 lg:pt-24 lg:pb-20">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex flex-col lg:flex-row gap-12 items-start">
                 {/* 头像列 */}
@@ -1543,7 +1533,7 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
                 {/* 信息列 */}
                 <div className="w-full lg:w-2/3 space-y-6">
                   <div>
-                  <h1 className={`${useZineLayout ? 'text-3xl lg:text-4xl' : 'text-4xl lg:text-5xl'} font-bold font-serif ${theme.text} tracking-tight mb-2 flex flex-col gap-1`}>
+                  <h1 id="about-heading" className={`${useZineLayout ? 'text-3xl lg:text-4xl' : 'text-4xl lg:text-5xl'} font-bold font-serif ${theme.text} tracking-tight mb-2 flex flex-col gap-1`}>
                     <span>{HAO_DATA.profile.name}</span>
                     <span className={`${useZineLayout ? 'text-xl lg:text-2xl' : 'text-2xl lg:text-3xl'} font-normal ${theme.textMuted}`}>{HAO_DATA.profile.cnName}</span>
                   </h1>
@@ -1619,13 +1609,12 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
             </div>
           </div>
         </section>
-        ))}
+        )}
 
         {/* News 区域 - 参考项目的时间线风格 */}
-        {(home || path === '/news/') && (
-        <section id="news" className={`py-16 ${theme.bgAlt} transition-colors duration-300`}>
+        <section id="news" aria-labelledby="news-heading" className={`py-16 ${theme.bgAlt} transition-colors duration-300`}>
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionHeading className={`text-3xl font-bold font-serif ${theme.text} mb-10`}>News</SectionHeading>
+            <h2 id="news-heading" className={`text-3xl font-bold font-serif ${theme.text} mb-10`}>News</h2>
             <div id="news-timeline" className={`space-y-0 border-l ${theme.border} ml-3`}>
               {visibleNews.map((item, i) => {
                 const { icon: NewsIcon, label } = NEWS_ICONS[item.type];
@@ -1650,23 +1639,18 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
                             )
                           }}
                         />
-                        {home && item.publicationIds && item.publicationIds.length > 0 && (
+                        {item.publicationIds && item.publicationIds.length > 0 && (
                           <span className="ml-2">
                             {renderCitations(item.publicationIds, true, true)}
                           </span>
                         )}
-                        {!home && item.publicationIds?.map(id => (
-                          <a key={id} href={publicationLink(id)} className={`mt-2 block hover:underline ${theme.accent}`}>
-                            {pubById.get(id)?.title}
-                          </a>
-                        ))}
                       </p>
                     </div>
                   </div>
                 );
               })}
             </div>
-            {home && HAO_DATA.news.length > newsLimit && (
+            {HAO_DATA.news.length > newsLimit && (
               <button
                 type="button"
                 onClick={() => setShowAllNews(prev => !prev)}
@@ -1679,14 +1663,12 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
             )}
           </div>
         </section>
-        )}
 
-        {home && (
-        <section id="research" className={`py-10 scroll-mt-16 ${theme.bg} transition-colors duration-300`}>
+        <section id="research" aria-labelledby="research-heading" className={`py-10 scroll-mt-16 ${theme.bg} transition-colors duration-300`}>
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             {interactive ? <ResearchAtlas publications={allPublicationsSorted} onJump={jumpToPublication} /> : (
               <>
-                <h2 className="text-3xl font-bold mb-5">Research</h2>
+                <h2 id="research-heading" className="text-3xl font-bold mb-5">Research</h2>
                 {HAO_DATA.research.areas.map(area => (
                   <p key={area.id} className="max-w-3xl mb-3"><strong>{area.title}. </strong>{area.summary}</p>
                 ))}
@@ -1694,18 +1676,18 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
             )}
           </div>
         </section>
-        )}
 
         {/* Publications 区域 - 参考项目的列表+侧边栏布局 */}
-        {(home || path === '/publications/') && (
-        <section id="publications" className={`py-16 ${theme.bg} border-t ${theme.border} transition-colors duration-300`}>
+        <section id="publications" aria-labelledby="publications-heading" className={`py-16 ${theme.bg} border-t ${theme.border} transition-colors duration-300`}>
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div>
               {/* 论文列表 */}
               <div className="space-y-8">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1 md:flex-[0_0_360px]">
-                    <SectionHeading className={`text-3xl font-bold font-serif ${theme.text}`}>Publications</SectionHeading>
+                    <h2 id="publications-heading" className={`text-3xl font-bold font-serif ${theme.text}`}>
+                      Publications
+                    </h2>
                     <p className={`text-xs ${theme.textMuted} font-sans`}>
                       <span className="inline-flex items-center gap-1" title="First author">
                         <span>†</span> first author/equal contribution
@@ -2159,13 +2141,11 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
             </div>
           </div>
         </section>
-        )}
 
         {/* Teaching 区域 */}
-        {(home || path === '/teaching/') && <>
-        <section id="teaching" className={`py-16 ${theme.bgAlt} border-t ${theme.border} transition-colors duration-300`}>
+        <section id="teaching" aria-labelledby="teaching-heading" className={`py-16 ${theme.bgAlt} border-t ${theme.border} transition-colors duration-300`}>
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionHeading className={`text-3xl font-bold font-serif ${theme.text} mb-10`}>Teaching</SectionHeading>
+            <h2 id="teaching-heading" className={`text-3xl font-bold font-serif ${theme.text} mb-10`}>Teaching</h2>
             <div className="grid md:grid-cols-2 gap-6">
               {HAO_DATA.teaching.map((teach) => (
                 <div key={teach.id} className={`${theme.cardBg} border ${theme.border} p-6 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 flex flex-col`}>
@@ -2205,9 +2185,9 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
         </section>
 
         {/* Seminar 区域 */}
-        <section id="seminar" className={`py-16 ${theme.bg} border-t ${theme.border} transition-colors duration-300`}>
+        <section id="seminar" aria-labelledby="seminar-heading" className={`py-16 ${theme.bg} border-t ${theme.border} transition-colors duration-300`}>
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className={`text-3xl font-bold font-serif ${theme.text} mb-10`}>Seminar</h2>
+            <h2 id="seminar-heading" className={`text-3xl font-bold font-serif ${theme.text} mb-10`}>Seminar</h2>
             <div className="grid md:grid-cols-2 gap-6">
               {HAO_DATA.seminars.map((sem) => (
                 <div key={sem.id} className={`${theme.cardBg} border ${theme.border} p-6 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 flex flex-col`}>
@@ -2242,13 +2222,11 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
             </div>
           </div>
         </section>
-        </>}
 
         {/* Talks 区域 */}
-        {(home || path === '/talks/') && (
-        <section id="talks" className={`py-16 ${theme.bg} border-t ${theme.border} transition-colors duration-300`}>
+        <section id="talks" aria-labelledby="talks-heading" className={`py-16 ${theme.bg} border-t ${theme.border} transition-colors duration-300`}>
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionHeading className={`text-3xl font-bold font-serif ${theme.text} mb-10`}>Talks and Presentations</SectionHeading>
+            <h2 id="talks-heading" className={`text-3xl font-bold font-serif ${theme.text} mb-10`}>Talks and Presentations</h2>
             <div className="space-y-12">
               {upcomingTalks.length > 0 && (
                 <div>
@@ -2265,7 +2243,7 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
                     <h3 className={`text-xl font-bold font-serif ${theme.text}`}>Past</h3>
                   </div>
                   {renderTalkTimeline(visiblePastTalks)}
-                  {home && pastTalks.length > 5 && (
+                  {pastTalks.length > 5 && (
                     <button
                       type="button"
                       onClick={() => setShowAllPastTalks(prev => !prev)}
@@ -2280,13 +2258,11 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
             </div>
           </div>
         </section>
-        )}
 
         {/* Service 区域 */}
-        {home && <>
-        <section id="service" className={`py-16 ${theme.bgAlt} transition-colors duration-300`}>
+        <section id="service" aria-labelledby="service-heading" className={`py-16 ${theme.bgAlt} transition-colors duration-300`}>
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className={`text-3xl font-bold font-serif ${theme.text} mb-10`}>Academic Service</h2>
+            <h2 id="service-heading" className={`text-3xl font-bold font-serif ${theme.text} mb-10`}>Academic Service</h2>
             <div className="grid md:grid-cols-2 gap-6">
               {HAO_DATA.services.map((s, i) => (
                 <div key={i} className={`${theme.cardBg} border ${theme.border} p-6 rounded-xl shadow-sm transition-colors duration-300`}>
@@ -2352,9 +2328,9 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
           </div>
         </section>
         {/* Awards 区域 */}
-        <section id="awards" className={`py-16 ${theme.bg} border-t ${theme.border} transition-colors duration-300`}>
+        <section id="awards" aria-labelledby="awards-heading" className={`py-16 ${theme.bg} border-t ${theme.border} transition-colors duration-300`}>
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className={`text-3xl font-bold font-serif ${theme.text} mb-10`}>Awards</h2>
+            <h2 id="awards-heading" className={`text-3xl font-bold font-serif ${theme.text} mb-10`}>Awards</h2>
             <ul className="space-y-4">
               {HAO_DATA.awards.map((award) => (
                 <li key={`${award.name}-${award.year ?? ''}`} className={`flex items-start gap-3 ${theme.text}`}>
@@ -2368,7 +2344,6 @@ export default function App({ path, builtOn }: { path: PagePath; builtOn: string
             </ul>
           </div>
         </section>
-        </>}
       </main>
 
       {/* Footer */}
