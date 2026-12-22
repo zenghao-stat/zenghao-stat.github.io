@@ -157,6 +157,7 @@ const THEMES = {
 type ThemeKey = keyof typeof THEMES;
 const DEFAULT_THEME: ThemeKey = 'pages';
 type PubType = 'Conference' | 'Journal' | 'Working Paper' | 'Software' | 'Patent';
+const PUBLICATION_TYPES = ['Journal', 'Conference', 'Working Paper', 'Software', 'Patent'] as const;
 const PUBLICATION_YEARS = ['2027', '2026', '2025', '2024', 'before 2024'] as const;
 type YearFilter = typeof PUBLICATION_YEARS[number];
 type AuthorRoleFilter = 'first' | 'corresponding';
@@ -557,12 +558,13 @@ export default function App() {
   const [activeYearFilter, setActiveYearFilter] = useState<YearFilter | null>(null);
   const [activeKeywords, setActiveKeywords] = useState<string[]>([]);
   const [keywordMatchMode, setKeywordMatchMode] = useState<'any' | 'all'>('any');
-  const [topicsMenuOpen, setTopicsMenuOpen] = useState(false);
-  const topicsMenuRef = useRef<HTMLDivElement | null>(null);
+  const [openFilter, setOpenFilter] = useState<'topics' | 'type' | 'year' | null>(null);
+  const filterMenusRef = useRef<HTMLDivElement | null>(null);
   const [expandedAbstractIds, setExpandedAbstractIds] = useState<string[]>([]);
   const [canHover, setCanHover] = useState<boolean>(false);
   const [openServiceNoteKey, setOpenServiceNoteKey] = useState<string | null>(null);
   const [highlightedPublicationId, setHighlightedPublicationId] = useState<string | null>(null);
+  const [showAllNews, setShowAllNews] = useState(false);
   const [showAllPastTalks, setShowAllPastTalks] = useState(false);
   const [tooltipAlign, setTooltipAlign] = useState<'left' | 'right'>('left');
 
@@ -615,17 +617,31 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!topicsMenuOpen) return;
+    if (!openFilter) return;
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target;
       if (!(target instanceof Node)) return;
-      if (!topicsMenuRef.current) return;
-      if (topicsMenuRef.current.contains(target)) return;
-      setTopicsMenuOpen(false);
+      if (filterMenusRef.current?.contains(target)) return;
+      setOpenFilter(null);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      filterMenusRef.current?.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus();
+      setOpenFilter(null);
     };
     window.addEventListener('pointerdown', onPointerDown);
-    return () => window.removeEventListener('pointerdown', onPointerDown);
-  }, [topicsMenuOpen]);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [openFilter]);
+
+  const toggleType = (type: PubType) => {
+    const nextType = activeTypeFilter === type ? null : type;
+    setActiveTypeFilter(nextType);
+    if (nextType) setActiveYearFilter(null);
+  };
 
   const clearFilters = () => {
     setSelectedOnly(true);
@@ -634,7 +650,7 @@ export default function App() {
     setActiveYearFilter(null);
     setActiveKeywords([]);
     setKeywordMatchMode('any');
-    setTopicsMenuOpen(false);
+    setOpenFilter(null);
   };
 
   useEffect(() => {
@@ -896,7 +912,7 @@ export default function App() {
     setActiveAuthorRoleFilters([]);
     setActiveKeywords([]);
     setKeywordMatchMode('any');
-    setTopicsMenuOpen(false);
+    setOpenFilter(null);
     setMobileMenuOpen(false);
 
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
@@ -1078,11 +1094,63 @@ export default function App() {
     return `${year}-${month}-${day}`;
   })();
 
+  const filterTriggerClass = `px-2 min-[360px]:px-3 py-1.5 rounded-full text-xs transition-all border ${theme.border} ${theme.textMuted} ${theme.cardBg} hover:border-slate-400 inline-flex items-center gap-2`;
+  const renderMobileFilter = <T extends string,>(
+    name: 'type' | 'year', options: readonly T[], active: T | null,
+    label: (value: T) => string, onSelect: (value: T) => void, counts?: Record<T, number>,
+  ) => (
+    <div className="relative min-w-0 md:hidden">
+      <button
+        type="button"
+        className={`${filterTriggerClass} max-w-full`}
+        aria-label={`Filter by ${name}${active ? `: ${label(active)}` : ''}`}
+        aria-expanded={openFilter === name}
+        onClick={() => setOpenFilter(prev => prev === name ? null : name)}
+      >
+        <span className="truncate">{active ? label(active) : `select ${name}`}</span>
+        <span className="text-[10px]" aria-hidden="true">▾</span>
+      </button>
+      {openFilter === name && (
+        <div className={`absolute mt-2 z-50 rounded-xl border ${theme.border} ${theme.cardBg} shadow-lg p-2 ${name === 'year' ? 'right-0 w-36' : 'left-1/2 -translate-x-1/2 w-48'}`}>
+          {options.map(value => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={active === value}
+              className={`block w-full rounded-lg px-2 py-3 text-left text-xs ${active === value ? `${theme.accentBg} text-white` : `${theme.textMuted} hover:bg-slate-500/10`}`}
+              onClick={() => {
+                onSelect(value);
+                setOpenFilter(null);
+              }}
+            >
+              {label(value)}{counts && ` (${counts[value]})`}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  const newsLimit = 5;
+  const visibleNews = showAllNews ? HAO_DATA.news : HAO_DATA.news.slice(0, newsLimit);
   const visibleTalks = HAO_DATA.talks.filter(talk => talk.show !== false);
-  const upcomingTalks = visibleTalks.filter(talk => talk.date >= todayKey);
-  const pastTalks = visibleTalks.filter(talk => talk.date < todayKey);
+  const isUpcoming = (talk: typeof visibleTalks[number]) => talk.date.slice(-10) >= todayKey;
+  const upcomingTalks = visibleTalks.filter(isUpcoming);
+  const pastTalks = visibleTalks.filter(talk => !isUpcoming(talk));
   const visiblePastTalks = showAllPastTalks ? pastTalks : pastTalks.slice(0, 5);
   const hiddenPastTalkCount = Math.max(0, pastTalks.length - visiblePastTalks.length);
+
+  const renderTalkDate = (date: string) => {
+    const [start, end] = date.split('/');
+    if (!end) return <time dateTime={start}>{start}</time>;
+    const shortEnd = start.slice(0, 7) === end.slice(0, 7) ? end.slice(-2) : end;
+    return (
+      <>
+        <time dateTime={start}>{start}</time>–<time dateTime={end}>{shortEnd}</time>
+        <span className="ml-2 text-xs font-normal sm:ml-0 sm:block">Conference dates</span>
+      </>
+    );
+  };
 
   const renderTalkTimeline = (talks: typeof visibleTalks) => (
     <div className={`space-y-0 border-l ${theme.border} ml-3`}>
@@ -1090,7 +1158,7 @@ export default function App() {
         <div key={talk.id} className="relative pl-8 pb-8 last:pb-0">
           <div className={`absolute left-[-5px] top-1.5 h-2.5 w-2.5 rounded-full ${theme.accentBg} ring-4 ${isPages ? (isNightTheme ? 'ring-[#191C1F]' : 'ring-[#FBFAF7]') : isNightTheme ? 'ring-[#1E293B]' : currentTheme === 'lab' ? 'ring-slate-100' : currentTheme === 'mint' ? 'ring-[#EDF3FF]' : currentTheme === 'brutal' ? 'ring-white' : 'ring-[#F5F3ED]'}`}></div>
           <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
-            <span className={`text-sm font-bold ${theme.textMuted} min-w-[100px] font-sans`}>{talk.date.substring(0, 7)}</span>
+            <span className={`text-sm font-bold ${theme.textMuted} sm:w-32 shrink-0 font-sans tabular-nums`}>{renderTalkDate(talk.date)}</span>
             <div>
               <h4 className={`text-lg font-bold ${theme.text}`}>{talk.title}</h4>
               <div className={`flex flex-wrap gap-x-4 gap-y-1 mt-1 text-sm ${theme.textMuted}`}>
@@ -1504,8 +1572,8 @@ export default function App() {
         <section id="news" className={`py-16 ${theme.bgAlt} transition-colors duration-300`}>
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className={`text-3xl font-bold font-serif ${theme.text} mb-10`}>News</h2>
-            <div className={`space-y-0 border-l ${theme.border} ml-3`}>
-              {HAO_DATA.news.map((item, i) => {
+            <div id="news-timeline" className={`space-y-0 border-l ${theme.border} ml-3`}>
+              {visibleNews.map((item, i) => {
                 const { icon: NewsIcon, label } = NEWS_ICONS[item.type];
                 return (
                   <div key={i} className="relative pl-8 pb-8 last:pb-0">
@@ -1539,6 +1607,17 @@ export default function App() {
                 );
               })}
             </div>
+            {HAO_DATA.news.length > newsLimit && (
+              <button
+                type="button"
+                onClick={() => setShowAllNews(prev => !prev)}
+                className={`ml-3 mt-5 inline-flex items-center rounded-full border px-4 py-2 text-xs font-bold uppercase transition-all ${theme.border} ${theme.cardBg} ${theme.textMuted} hover:border-slate-400 hover:${theme.text}`}
+                aria-controls="news-timeline"
+                aria-expanded={showAllNews}
+              >
+                {showAllNews ? 'Show fewer' : `Show ${HAO_DATA.news.length - newsLimit} more`}
+              </button>
+            )}
           </div>
         </section>
 
@@ -1572,14 +1651,15 @@ export default function App() {
                         <GraduationCap size={12} className="inline-block" aria-label="Supervised student" /> supervised student
                       </span>
                     </p>
-                    <div className="pt-2">
-                      <div ref={topicsMenuRef} className="relative inline-block">
+                    <div ref={filterMenusRef} className="flex items-center gap-2 pt-2 md:block">
+                      <div className="relative inline-block min-w-0">
                         <button
                           type="button"
-                          onClick={() => setTopicsMenuOpen(prev => !prev)}
-                          className={`px-3 py-1.5 rounded-full text-xs transition-all border ${theme.border} ${theme.textMuted} ${theme.cardBg} hover:border-slate-400 inline-flex items-center gap-2`}
+                          onClick={() => setOpenFilter(prev => prev === 'topics' ? null : 'topics')}
+                          aria-expanded={openFilter === 'topics'}
+                          className={`${filterTriggerClass} max-md:max-w-full`}
                         >
-                          <span>
+                          <span className="max-md:truncate">
                             {activeKeywords.length === 0
                               ? 'select topics'
                               : activeKeywords.length === 1
@@ -1589,7 +1669,7 @@ export default function App() {
                           <span className="text-[10px]">▾</span>
                         </button>
 
-                        {topicsMenuOpen && (
+                        {openFilter === 'topics' && (
                           <div
                             className={`absolute left-0 mt-2 w-72 max-w-[80vw] rounded-xl border ${theme.border} ${theme.cardBg} shadow-lg p-2 z-50`}
                           >
@@ -1660,6 +1740,9 @@ export default function App() {
                           </div>
                         )}
                       </div>
+                      {renderMobileFilter('type', PUBLICATION_TYPES, activeTypeFilter, type => PUB_TYPE_LABELS[type], toggleType, typeCounts)}
+                      {renderMobileFilter('year', PUBLICATION_YEARS, activeYearFilter, year => year,
+                        year => setActiveYearFilter(prev => prev === year ? null : year))}
                     </div>
                   </div>
 
@@ -1723,18 +1806,12 @@ export default function App() {
                       </button>
                     </div>
 
-                    <div className="flex flex-wrap gap-2 font-sans items-center justify-start sm:justify-end">
-                      {(['Journal', 'Conference', 'Working Paper', 'Software', 'Patent'] as const).map(label => (
+                    <div className="hidden md:flex flex-wrap gap-2 font-sans items-center justify-start sm:justify-end">
+                      {PUBLICATION_TYPES.map(label => (
                         <button
                           key={label}
                           type="button"
-                          onClick={() => {
-                            const nextType = activeTypeFilter === label ? null : label;
-                            setActiveTypeFilter(nextType);
-                            if (nextType) {
-                              setActiveYearFilter(null);
-                            }
-                          }}
+                          onClick={() => toggleType(label)}
                           className={`min-w-9 whitespace-nowrap px-2.5 py-1.5 rounded-full text-xs font-bold uppercase leading-none transition-all
                             ${activeTypeFilter === label
                               ? `${theme.accentBg} text-white shadow-md`
@@ -1747,7 +1824,7 @@ export default function App() {
                       ))}
                     </div>
 
-                    <div className="flex flex-wrap gap-2 font-sans items-center justify-end">
+                    <div className="hidden md:flex flex-wrap gap-2 font-sans items-center justify-end">
                       {PUBLICATION_YEARS.map(year => (
                         <button
                           key={year}

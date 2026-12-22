@@ -439,9 +439,9 @@ News 位于 `HAO_DATA.news: NewsItem[]`：
 请优先修改 `content/talks/*.md`，不要直接手改 `src/talks.json`。
 
 - `show`：`false` 时不展示（缺省或 `true` 会展示）
-- `date`：时间线左侧展示为 `YYYY-MM`（取 `date.substring(0, 7)`）
+- `date`：已知报告或海报日期时填写 `YYYY-MM-DD`。只知道会期时填写 `YYYY-MM-DD/YYYY-MM-DD`，页面标注 `Conference dates`。确认具体日期后替换为单日。
 - 其余字段：`title/type/venue/location` 直接展示
-- `summary`、`tags`：当前主要作为内容元数据保留，便于后续扩展；Past / Forthcoming 分组只按 `date` 与当前日期判断
+- `summary`、`tags` 作为内容元数据保留。报告日或会期末日结束后，条目从 Forthcoming 转入 Past。
 
 ### Academic Service（`content/academic_service.json`）
 

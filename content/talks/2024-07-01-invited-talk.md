@@ -4,7 +4,7 @@ type: Invited Talk
 type_zh: 邀请报告
 venue: The 2nd Joint Conference on Statistics and Data Science (JCSDS)
 venue_zh: 第二届统计与数据科学联合会议（JCSDS）
-date: 2024-07-01
+date: 2024-07-12/2024-07-14
 location: Kunming, China
 location_zh: 中国昆明
 show: true
