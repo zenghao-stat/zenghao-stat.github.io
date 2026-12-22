@@ -20,6 +20,7 @@ import {
   ExternalLink,
   Combine,
   Merge,
+  ArrowLeftRight,
   RotateCcw,
   ChevronDown,
   ChevronUp
@@ -558,8 +559,9 @@ export default function App() {
   const [activeYearFilter, setActiveYearFilter] = useState<YearFilter | null>(null);
   const [activeKeywords, setActiveKeywords] = useState<string[]>([]);
   const [keywordMatchMode, setKeywordMatchMode] = useState<'any' | 'all'>('any');
-  const [openFilter, setOpenFilter] = useState<'topics' | 'type' | 'year' | null>(null);
+  const [openFilter, setOpenFilter] = useState<'topics' | 'type' | 'year' | 'role' | null>(null);
   const filterMenusRef = useRef<HTMLDivElement | null>(null);
+  const roleMenuRef = useRef<HTMLDivElement | null>(null);
   const [expandedAbstractIds, setExpandedAbstractIds] = useState<string[]>([]);
   const [canHover, setCanHover] = useState<boolean>(false);
   const [openServiceNoteKey, setOpenServiceNoteKey] = useState<string | null>(null);
@@ -618,15 +620,16 @@ export default function App() {
 
   useEffect(() => {
     if (!openFilter) return;
+    const menuRef = openFilter === 'role' ? roleMenuRef : filterMenusRef;
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target;
       if (!(target instanceof Node)) return;
-      if (filterMenusRef.current?.contains(target)) return;
+      if (menuRef.current?.contains(target)) return;
       setOpenFilter(null);
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      filterMenusRef.current?.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus();
+      menuRef.current?.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus();
       setOpenFilter(null);
     };
     window.addEventListener('pointerdown', onPointerDown);
@@ -1130,6 +1133,20 @@ export default function App() {
       )}
     </div>
   );
+
+  const authorRoles = [
+    { id: 'first', label: 'First / Co-first', count: authorRoleCounts.first },
+    { id: 'corresponding', label: 'Corresponding', count: authorRoleCounts.corresponding },
+  ] as const;
+  const roleLabel = activeAuthorRoleFilters.length === 0
+    ? 'select role'
+    : activeAuthorRoleFilters.length === 2 ? '2 roles'
+    : authorRoles.find(role => role.id === activeAuthorRoleFilters[0])?.label;
+  const toggleRole = (role: AuthorRoleFilter) => {
+    setActiveAuthorRoleFilters(prev => prev.includes(role)
+      ? prev.filter(value => value !== role)
+      : [...prev, role]);
+  };
 
   const newsLimit = 5;
   const visibleNews = showAllNews ? HAO_DATA.news : HAO_DATA.news.slice(0, newsLimit);
@@ -1749,21 +1766,41 @@ export default function App() {
                   {/* 筛选器 */}
                   <div className="publication-filter-panel flex min-w-0 flex-col gap-2 md:flex-[1_1_auto] md:items-end">
                     <div className="flex flex-wrap gap-2 font-sans items-center justify-start sm:justify-end">
-                      {([
-                        { id: 'first', label: 'First / Co-first', count: authorRoleCounts.first },
-                        { id: 'corresponding', label: 'Corresponding', count: authorRoleCounts.corresponding },
-                      ] as const).map(filter => {
+                      <div ref={roleMenuRef} className="relative md:hidden">
+                        <button
+                          type="button"
+                          className={filterTriggerClass}
+                          aria-label={`Filter by author role: ${roleLabel}`}
+                          aria-expanded={openFilter === 'role'}
+                          onClick={() => setOpenFilter(prev => prev === 'role' ? null : 'role')}
+                        >
+                          {roleLabel}
+                          <span className="text-[10px]" aria-hidden="true">▾</span>
+                        </button>
+                        {openFilter === 'role' && (
+                          <div className={`absolute left-0 mt-2 z-50 w-52 rounded-xl border ${theme.border} ${theme.cardBg} shadow-lg p-2`}>
+                            {authorRoles.map(role => (
+                              <label key={role.id} className={`flex items-center gap-2 rounded-lg px-2 py-3 text-xs cursor-pointer hover:bg-slate-500/10 ${theme.textMuted}`}>
+                                <input
+                                  type="checkbox"
+                                  checked={activeAuthorRoleFilters.includes(role.id)}
+                                  onChange={() => toggleRole(role.id)}
+                                  className="h-3.5 w-3.5"
+                                />
+                                {role.label} ({role.count})
+                              </label>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      {authorRoles.map(filter => {
                         const active = activeAuthorRoleFilters.includes(filter.id);
                         return (
                           <button
                             key={filter.id}
                             type="button"
-                            onClick={() =>
-                              setActiveAuthorRoleFilters(prev =>
-                                active ? prev.filter(x => x !== filter.id) : [...prev, filter.id]
-                              )
-                            }
-                            className={`inline-flex items-center px-2.5 py-1.5 rounded-full text-xs font-bold uppercase transition-colors border whitespace-nowrap
+                            onClick={() => toggleRole(filter.id)}
+                            className={`hidden md:inline-flex items-center px-2.5 py-1.5 rounded-full text-xs font-bold uppercase transition-colors border whitespace-nowrap
                               ${active
                                 ? `${theme.accentBg} text-white ${theme.border}`
                                 : `${theme.cardBg} ${theme.border} ${theme.textMuted} hover:border-slate-400`}`}
@@ -1779,16 +1816,21 @@ export default function App() {
                         onClick={() => setSelectedOnly(v => !v)}
                         className={`relative inline-flex items-center rounded-full border ${theme.border} ${theme.cardBg} overflow-hidden transition-all`}
                         aria-pressed={selectedOnly}
+                        aria-label={`Selected publications only (${selectedAllCounts.selected} of ${selectedAllCounts.all})`}
                         title={selectedOnly ? 'Showing selected publications' : 'Showing all publications'}
                       >
+                        <span className={`inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 text-xs font-bold uppercase tabular-nums md:hidden ${selectedOnly ? `${theme.accentBg} text-white` : theme.textMuted}`}>
+                          {selectedOnly ? `Sel (${selectedAllCounts.selected})` : `All (${selectedAllCounts.all})`}
+                          <ArrowLeftRight size={13} aria-hidden="true" />
+                        </span>
                         <span
-                          className={`publication-filter-label px-3 sm:px-4 py-1.5 text-xs font-bold uppercase transition-colors ${selectedOnly ? `${theme.accentBg} text-white` : theme.textMuted}`}
+                          className={`publication-filter-label hidden md:block px-3 sm:px-4 py-1.5 text-xs font-bold uppercase transition-colors ${selectedOnly ? `${theme.accentBg} text-white` : theme.textMuted}`}
                         >
                           <span className="publication-filter-selected-full">Selected</span>
                           <span className="publication-filter-selected-short">Sel</span> ({selectedAllCounts.selected})
                         </span>
                         <span
-                          className={`publication-filter-label px-3 sm:px-4 py-1.5 text-xs font-bold uppercase transition-colors ${selectedOnly ? theme.textMuted : `${theme.accentBg} text-white`}`}
+                          className={`publication-filter-label hidden md:block px-3 sm:px-4 py-1.5 text-xs font-bold uppercase transition-colors ${selectedOnly ? theme.textMuted : `${theme.accentBg} text-white`}`}
                         >
                           All ({selectedAllCounts.all})
                         </span>
