@@ -90,7 +90,7 @@ npm run preview -- --host 0.0.0.0 --port 5173
 - email: string
 - googleScholar: string
 - github: string
-- siteUrl?: string
+- siteUrl: string
 - cvUrl?: string
 - teachingUrl?: string
 - seminarsUrl?: string
@@ -203,7 +203,7 @@ npm run preview -- --host 0.0.0.0 --port 5173
 ### 依赖（从 package.json 提取）
 
 - dependencies：gray-matter, lucide-react, markdown-it, react, react-dom
-- devDependencies：@types/react, @types/react-dom, typescript, vite
+- devDependencies：@types/react, @types/react-dom, tailwindcss, typescript, vite
 
 <!-- TRAE:README:AUTO:END -->
 

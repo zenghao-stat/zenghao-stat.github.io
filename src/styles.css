@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 静态阅读时保留栏目和资源链接，移除需要脚本的控件。 */
+@media (scripting: none) {
+  #root button, #root .publication-filter-panel, #root .filter-menus {
+    display: none;
+  }
+  #root .section-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+  }
+  #root nav > div {
+    height: auto;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding-block: .75rem;
+  }
+  #root nav {
+    position: static;
+  }
+  #root .publication-abstract {
+    display: block;
+  }
+}

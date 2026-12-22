@@ -120,7 +120,7 @@ const generateAutoMarkdown = async () => {
   const themes = extractThemes(appText);
   const navItems = extractNavItems(appText);
   const yearFilters = extractConstStringArrayAt(appText, 'const PUBLICATION_YEARS = ');
-  const pubTypes = extractConstStringArrayAt(appText, "(['Journal'");
+  const pubTypes = extractConstStringArrayAt(appText, 'const PUBLICATION_TYPES = ');
   const nightWindow = extractNightWindow(appText);
 
   const profileCount = await listJsonCount(path.join('content', 'profile.json'));

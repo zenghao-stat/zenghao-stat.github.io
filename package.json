@@ -10,6 +10,7 @@
     "dev": "vite",
     "prebuild": "npm run blog:build",
     "build": "vite build",
+    "postbuild": "node scripts/prerender.mjs",
     "prepreview": "npm run blog:build",
     "preview": "vite preview --port 5173",
     "prereadme:update": "npm run blog:build",
@@ -27,6 +28,7 @@
   "devDependencies": {
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.1",
+    "tailwindcss": "^3.4.19",
     "typescript": "^5.6.3",
     "vite": "^5.4.8"
   }

@@ -19,7 +19,7 @@ export interface Profile {
   email: string;
   googleScholar: string;
   github: string;
-  siteUrl?: string;
+  siteUrl: string;
   cvUrl?: string;
   teachingUrl?: string;
   seminarsUrl?: string;
