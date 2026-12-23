@@ -28,6 +28,7 @@ const author = {
     profile.github,
     'https://orcid.org/0000-0002-0084-5367',
     'https://dblp.org/pid/59/6515-5',
+    'https://www.math.uestc.edu.cn/info/1077/10418.htm',
   ],
   knowsAbout: ['Statistical machine learning', 'Conformal prediction', 'Reliable AI', 'Transfer learning', 'Spatial statistics'],
 };
@@ -40,6 +41,39 @@ const site = {
   publisher: { '@id': author['@id'] },
 };
 
+// 与首页共用作者标识、题名、作者顺序和 PDF，项目页只补充各自的文献入口。
+const paperRecords: Record<string, string[]> = {
+  '/pages/transar/': ['https://doi.org/10.1080/07350015.2026.2627302'],
+  '/pages/tuning_bias/': ['https://proceedings.mlr.press/v267/zeng25e.html', 'https://openreview.net/forum?id=jnJLZXSOin'],
+  '/pages/pac_reasoning/': ['https://openreview.net/forum?id=52BT1Jih6O', 'https://arxiv.org/abs/2510.09133'],
+  '/pages/mps/': ['https://openreview.net/forum?id=Cg9hNQjlg1', 'https://arxiv.org/abs/2602.00772'],
+};
+
+export const projects = publications.flatMap(pub => {
+  const path = pub.url;
+  if (!path || !paperRecords[path]) return [];
+  const url = absolute(path);
+  const code = path === '/pages/mps/' ? 'https://anonymous.4open.science/r/MPS-CA7D/' : pub.code;
+  const paper = {
+    '@type': 'ScholarlyArticle',
+    '@id': `${url}#paper`,
+    name: pub.title,
+    url,
+    sameAs: paperRecords[path],
+    author: pub.authors.split(', ').map(name => name === profile.name
+      ? { '@id': author['@id'] }
+      : { '@type': 'Person', name }),
+    encoding: pub.pdf && { '@type': 'MediaObject', encodingFormat: 'application/pdf', contentUrl: absolute(pub.pdf) },
+    subjectOf: code && { '@type': 'SoftwareSourceCode', codeRepository: code, url: code },
+  };
+  const project = {
+    '@type': 'WebPage', '@id': `${url}#webpage`, url, name: pub.title,
+    mainEntity: { '@id': paper['@id'] }, isPartOf: { '@id': site['@id'] },
+  };
+  const graph = { '@context': 'https://schema.org', '@graph': [project, paper, author, site] };
+  return [{ path, paper, graph }];
+});
+
 function PageHead() {
   const { title, description } = homepage;
   const url = profile.siteUrl;
@@ -50,6 +84,9 @@ function PageHead() {
     inLanguage: 'en',
     isPartOf: { '@id': site['@id'] },
     mainEntity: { '@id': author['@id'] },
+    mentions: projects.map(({ paper }) => ({
+      '@type': paper['@type'], '@id': paper['@id'], name: paper.name, url: paper.url,
+    })),
     hasPart: navItems.map(({ label, href }) => ({
       '@type': 'WebPageElement',
       '@id': absolute(href),
