@@ -6,5 +6,5 @@ const fullName = `${name} (${cnName})`;
 
 export const homepage = {
   title: `${fullName} | ${title} at UESTC`,
-  description: `${name} (${cnName}, ${familyNameFirst}) is a lecturer in statistics at UESTC. He studies conformal prediction, reliable AI, transfer learning and spatial statistics.`,
+  description: `Hao ZENG (${cnName}) is a lecturer in statistics at UESTC. He studies conformal prediction, reliable AI, transfer learning and spatial statistics.`,
 };
