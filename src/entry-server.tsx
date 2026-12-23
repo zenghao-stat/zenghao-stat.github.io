@@ -23,7 +23,12 @@ const author = {
     url: 'https://www.uestc.edu.cn/',
   },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Xiamen University' },
-  sameAs: [profile.googleScholar, profile.github],
+  sameAs: [
+    profile.googleScholar,
+    profile.github,
+    'https://orcid.org/0000-0002-0084-5367',
+    'https://dblp.org/pid/59/6515-5',
+  ],
   knowsAbout: ['Statistical machine learning', 'Conformal prediction', 'Reliable AI', 'Transfer learning', 'Spatial statistics'],
 };
 const site = {
