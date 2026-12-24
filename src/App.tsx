@@ -1235,7 +1235,7 @@ export default function App({ builtOn }: { builtOn: string }) {
           {/* Logo */}
           <a href="#about" className="flex min-w-0 items-center gap-2 group">
             <span className={`whitespace-nowrap text-base sm:text-lg font-bold font-serif ${theme.text}`}>
-              {HAO_DATA.profile.name} <span className={theme.textMuted}>{HAO_DATA.profile.cnName}</span>
+              {HAO_DATA.profile.name} <span lang="zh-CN" className={`profile-name-zh ${theme.textMuted}`}>{HAO_DATA.profile.cnName}</span>
             </span>
           </a>
 
@@ -1445,7 +1445,7 @@ export default function App({ builtOn }: { builtOn: string }) {
                     <div className="min-w-0 pt-1">
                       <h1 id="about-heading" className={`text-3xl lg:text-4xl font-bold font-serif ${theme.text} tracking-tight mb-2 flex flex-col gap-1`}>
                         <span>{HAO_DATA.profile.name}</span>
-                        <span className={`text-xl lg:text-2xl font-normal ${theme.textMuted}`}>{HAO_DATA.profile.cnName}</span>
+                        <span lang="zh-CN" className={`profile-name-zh ${theme.textMuted}`}>{HAO_DATA.profile.cnName}</span>
                       </h1>
                       <p className={`text-base sm:text-lg ${theme.textMuted} flex items-center gap-2`}>
                         <GraduationCap size={18} />
@@ -1550,7 +1550,7 @@ export default function App({ builtOn }: { builtOn: string }) {
                   <div>
                   <h1 id="about-heading" className={`${useZineLayout ? 'text-3xl lg:text-4xl' : 'text-4xl lg:text-5xl'} font-bold font-serif ${theme.text} tracking-tight mb-2 flex flex-col gap-1`}>
                     <span>{HAO_DATA.profile.name}</span>
-                    <span className={`${useZineLayout ? 'text-xl lg:text-2xl' : 'text-2xl lg:text-3xl'} font-normal ${theme.textMuted}`}>{HAO_DATA.profile.cnName}</span>
+                    <span lang="zh-CN" className={`profile-name-zh ${theme.textMuted}`}>{HAO_DATA.profile.cnName}</span>
                   </h1>
                   {/* 座右铭 - 弱化颜色 */}
                   {!useZineLayout && (
