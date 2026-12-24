@@ -209,14 +209,10 @@ const PUBLICATION_STYLES = `
       column-gap: min(1.6vw, 24px);
       align-items: stretch;
     }
-    .publication-preview { display: block; position: relative; }
+    .publication-preview { display: block; align-self: center; }
     .publication-preview img {
-      position: absolute;
-      inset: 0;
       width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: white;
+      height: auto;
     }
   }
 
@@ -1079,7 +1075,7 @@ export default function App({ builtOn }: { builtOn: string }) {
                   type="button"
                   onClick={() => jumpToPublication(targetId)}
                   onMouseEnter={(event) => updateTooltipAlign(event.currentTarget)}
-                  className={`text-sm font-semibold ${theme.textMuted} hover:${theme.accent} transition-colors font-sans`}
+                  className={`text-[15px] leading-5 font-semibold ${theme.textMuted} hover:${theme.accent} transition-colors font-sans`}
                 >
                   {label}
                 </button>
@@ -1619,7 +1615,7 @@ export default function App({ builtOn }: { builtOn: string }) {
               {visibleNews.map((item, i) => {
                 const { icon: NewsIcon, label } = NEWS_ICONS[item.type];
                 return (
-                  <div key={i} className="relative pl-8 pb-8 last:pb-0">
+                  <div key={i} className="relative pl-8 pb-5 last:pb-0">
                     <span
                       className={`absolute -left-3.5 -top-0.5 flex h-7 w-7 items-center justify-center rounded-full ${theme.bgAlt} ${theme.accent}`}
                       role="img"
@@ -1629,7 +1625,7 @@ export default function App({ builtOn }: { builtOn: string }) {
                       <NewsIcon size={18} strokeWidth={1.8} aria-hidden="true" />
                     </span>
                     <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
-                      <span className={`text-sm font-bold ${theme.textMuted} min-w-[80px] font-sans`}>{item.date}</span>
+                      <span className={`text-[15px] leading-5 font-bold ${theme.textMuted} min-w-[80px] font-sans`}>{item.date}</span>
                       <p className={`text-base ${mainText}`}>
                         <span
                           dangerouslySetInnerHTML={{
@@ -2387,7 +2383,11 @@ export default function App({ builtOn }: { builtOn: string }) {
         [data-theme="pages"] h2 { font-weight: 600; letter-spacing: -.012em; }
         [data-theme="pages"] h3, [data-theme="pages"] h4 { font-weight: 600; }
         [data-theme="pages"] #about .text-justify-hyphen { font-size: clamp(17px, 1.25vw, 19px); line-height: 1.65; }
-        [data-theme="pages"] #news p, [data-theme="pages"] .publication-abstract p {
+        [data-theme="pages"] #news p {
+          font-size: 18px;
+          line-height: 1.6;
+        }
+        [data-theme="pages"] .publication-abstract p {
           font-size: 17px;
           line-height: 1.6;
         }
