@@ -46,6 +46,7 @@ const paperRecords: Record<string, string[]> = {
   '/pages/transar/': ['https://doi.org/10.1080/07350015.2026.2627302'],
   '/pages/tuning_bias/': ['https://proceedings.mlr.press/v267/zeng25e.html', 'https://openreview.net/forum?id=jnJLZXSOin'],
   '/pages/pac_reasoning/': ['https://openreview.net/forum?id=52BT1Jih6O', 'https://arxiv.org/abs/2510.09133'],
+  '/pages/bpac/': ['https://proceedings.mlr.press/v306/yu26bm.html', 'https://openreview.net/forum?id=iMuMdWc7uC', 'https://arxiv.org/abs/2601.22446'],
   '/pages/mps/': ['https://openreview.net/forum?id=Cg9hNQjlg1', 'https://arxiv.org/abs/2602.00772'],
 };
 

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anytime Safe PAC Efficient Reasoning · ICML 2026</title>
+  <meta name="description" content="How B-PAC learns when to use a thinking model from partial feedback. Explore the routing rule, its risk guarantee and ICML 2026 results.">
+  <link rel="canonical" href="https://zenghao-stat.github.io/pages/bpac/">
+  <meta property="og:title" content="Anytime Safe PAC Efficient Reasoning">
+  <meta property="og:image" content="https://zenghao-stat.github.io/pages/bpac/preview.webp">
+  <meta property="og:url" content="https://zenghao-stat.github.io/pages/bpac/">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="../pac_reasoning/style.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="paper-header wrap">
+  <a class="venue" href="https://proceedings.mlr.press/v306/yu26bm.html"><img src="../tuning_bias/icml-logo.svg" width="139" height="48" alt="ICML">2026</a>
+  <h1>Anytime Safe PAC Efficient Reasoning</h1>
+  <p class="authors"><span>Chengyao Yu<sup>1,*</sup></span><span><a href="/">Hao Zeng</a><sup>1,*</sup></span><span>Youxin Zhu<sup>1</sup></span><span>Jianguo Huang<sup>2</sup></span><span>Huajun Zeng<sup>3</sup></span><span>Bingyi Jing<sup>4,5,†</sup></span></p>
+  <p class="affiliations"><span>¹ Southern University of Science and Technology</span><span>² Nanyang Technological University</span><span>³ Zhejiang Gongshang University</span><span>⁴ The Chinese University of Hong Kong, Shenzhen</span><span>⁵ Shenzhen Loop Area Institute</span></p>
+  <p class="author-notes">* Equal contribution &nbsp; · &nbsp; † Corresponding author <a href="mailto:bingyijing@cuhk.edu.cn">bingyijing@cuhk.edu.cn</a></p>
+</header>
+  <nav class="paper-links wrap" aria-label="Paper links">
+    <a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/yu26bm/yu26bm.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg>Paper</a>
+    <a href="https://arxiv.org/abs/2601.22446"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M9 5h10v10"/></svg>arXiv</a>
+    <a href="https://github.com/ChengyaoYu1/B-PAC-Reasoning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/></svg>Code</a>
+    <a href="#cite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6H4v6h6v6H4v-6m16-6h-6v6h6v6h-6v-6"/></svg>BibTeX</a>
+    <button id="theme" type="button" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg></button>
+  </nav>
+<main id="main">
+  <aside class="tldr wrap" aria-label="TL;DR">
+    <h2>TL;DR</h2>
+    <ol>
+      <li><a href="../pac_reasoning/">PAC Reasoning</a> needs an offline calibration set. <strong>B-PAC needs no offline calibration set.</strong> It learns when to use the thinking model from feedback on incoming queries.</li>
+      <li>Random checks let B-PAC measure the loss of fast answers even on easy queries. It uses this evidence to update the routing threshold while controlling risk across rounds.</li>
+      <li>On the mixed Magpie + BBH stream, B-PAC reduced thinking calls by <strong>81.01%</strong> and token use by <strong>41.37%</strong> compared with always thinking.</li>
+    </ol>
+  </aside>
+  <section class="abstract wrap" aria-labelledby="abstract-title"><h2 id="abstract-title">Abstract</h2><p>Large Reasoning Models (LRMs) have demonstrated remarkable performance on complex tasks but suffer from high computational costs and latency. While selective thinking strategies improve efficiency by routing easy queries to non-thinking models, existing approaches often incur uncontrollable errors, especially in online settings where the performance loss of a non-thinking model is only partially observed and data are non-stationary. To address this, we propose Betting Probably Approximately Correct (B-PAC) reasoning, a principled method that enables anytime safe and efficient online reasoning under partial feedback. Specifically, we utilize inverse propensity scoring estimators to construct test supermartingales for candidate thresholds, and then dynamically adjust the routing threshold based on the accumulated statistical evidence of safety. Theoretically, we establish the anytime-valid performance loss control and the efficiency of B-PAC reasoning. Extensive experiments demonstrate that B-PAC reasoning significantly reduces computational overhead, decreasing thinking model usage by up to 81.01%, while controlling the performance loss below the user-specified level.</p></section>
+  <nav class="section-nav wrap" aria-label="Sections"><a href="#overview">1 Overview</a><a href="#method">2 Method</a><a href="#guarantee">3 Guarantee</a><a href="#results">4 Results</a><a href="#resources">5 Resources</a><a href="#cite">Citation</a></nav>
+  <section class="intro wrap section-rule" id="overview" aria-labelledby="flow-title">
+    <p class="eyebrow section-index">01 / The idea</p>
+    <h2 id="flow-title">Can we learn when to think without an offline calibration set?</h2>
+    <p><a href="../pac_reasoning/">PAC</a> needs a separate calibration set before deployment to choose a fixed threshold. <strong>B-PAC can start with the first query.</strong> It initially calls the thinking model on every query, then uses online feedback to update the threshold.</p>
+    <div class="flows">
+      <figure>
+        <figcaption>PAC <span>Offline calibration set required</span></figcaption>
+        <svg viewBox="0 0 400 284" role="img" aria-labelledby="pac-flow">
+          <title id="pac-flow">PAC requires an offline calibration set to fix the threshold. Each new query takes the fast route below that threshold and the thinking route otherwise.</title>
+          <defs><marker id="pac-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--muted)"/></marker></defs>
+          <text x="190" y="23">Calibrate on held-out data</text>
+          <path class="edge" d="M190 32V51"/>
+          <rect class="gate" x="66" y="54" width="248" height="58" rx="5"/>
+          <text class="bold" x="190" y="78">Fixed threshold</text>
+          <text class="note" x="190" y="99">Compare uncertainty U with û</text>
+          <path class="edge" d="M190 112V130H93V161"/><path class="edge" d="M190 130H287V161"/>
+          <text class="note" x="53" y="151">U &lt; û</text><text class="note" x="330" y="151">U ≥ û</text>
+          <rect class="quick" x="10" y="164" width="166" height="44" rx="5"/><text class="quick-label" x="93" y="192">Fast answer</text>
+          <rect class="slow" x="204" y="164" width="166" height="44" rx="5"/><text class="slow-label" x="287" y="192">Think</text>
+          <text class="note" x="190" y="246">The next query uses the same threshold.</text>
+        </svg>
+      </figure>
+      <figure class="online">
+        <figcaption>B-PAC <span>No offline calibration set needed</span></figcaption>
+        <svg viewBox="0 0 400 346" role="img" aria-labelledby="bpac-flow">
+          <title id="bpac-flow">B-PAC starts at threshold zero without an offline calibration set. High uncertainty and random checks trigger thinking. Only thinking calls reveal loss. Inverse weighting and betting update the threshold for the next query.</title>
+          <defs><marker id="loop-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--accent)"/></marker></defs>
+          <text x="190" y="23">Start with threshold 0</text>
+          <path class="edge" d="M190 32V51"/>
+          <rect class="gate" x="66" y="54" width="248" height="58" rx="5"/>
+          <text class="bold" x="190" y="78">Current threshold</text>
+          <text class="note" x="190" y="99">Compare uncertainty U with û</text>
+          <path class="edge" d="M190 112V130H93V161"/><path class="edge" d="M190 130H287V161"/>
+          <text class="note" x="53" y="151">U &lt; û</text><text class="note" x="330" y="151">U ≥ û</text>
+          <rect class="quick" x="10" y="164" width="166" height="44" rx="5"/><text class="quick-label" x="93" y="192">Usually fast</text>
+          <rect class="slow" x="204" y="164" width="166" height="44" rx="5"/><text class="slow-label" x="287" y="192">Think</text>
+          <path class="edge audit" d="M93 153H189V222H238V210"/>
+          <text class="audit-label" x="97" y="238">Random check (ρ)</text>
+          <path class="edge loop" d="M287 208V254"/>
+          <text class="note" x="228" y="248">Observe loss</text>
+          <rect class="gate" x="23" y="257" width="335" height="84" rx="5"/>
+          <text class="bold" x="190" y="281">Update betting evidence</text>
+          <text class="note" x="190" y="303">Weight feedback by 1 / call probability</text>
+          <text class="next" x="190" y="326">Choose the next safe threshold</text>
+          <path class="edge loop" d="M358 299H387V83H317"/>
+          <text class="next" x="350" y="49">Next</text><text class="next" x="350" y="68">query</text>
+        </svg>
+      </figure>
+    </div>
+    <p class="takeaway">Only a thinking call reveals the loss of the fast answer. Random checks give even low-uncertainty queries a chance to contribute feedback. B-PAC uses that evidence to choose the next threshold.</p>
+  </section>
+  <section id="method" class="method-section">
+    <div class="wrap">
+    <p class="eyebrow">02 / The method</p><h2>Learn from the answers you check</h2>
+    <p>Each query starts with a fast answer and an uncertainty score. At or above the current threshold, the router calls the thinking model. Below it, the router still checks a small share of answers at random. Whenever it calls the thinking model, it returns that answer and observes the loss of the fast answer.</p>
+    <div class="calibration-lab">
+      <div class="lab-copy">
+      <p class="eyebrow">Interactive explanation</p>
+      <h3>Which queries need a second answer?</h3>
+      <p>Move the threshold to route 20 queries. Taller bars indicate greater uncertainty.</p>
+      <label class="slider-label" for="cut">Routing threshold <output id="value" for="cut">0.50</output></label>
+      <input id="cut" type="range" min="0" max="100" value="50" aria-describedby="explain">
+      <p class="calibration-state" id="outcome" aria-live="polite"></p>
+      </div>
+      <div>
+      <div class="axis"><span>Low uncertainty</span><span>High uncertainty</span></div>
+      <div id="stream" aria-hidden="true"></div>
+      <div class="legend"><span><i class="legend-dot green"></i>Fast answer</span><span><i class="legend-dot rust"></i>Random check</span><span><i class="legend-dot gray"></i>Think</span><span><i class="threshold-key"></i>Routing threshold</span></div>
+      </div>
+      <p class="source-note lab-note" id="explain">This illustration uses fixed example scores and random draws. Queries below the threshold have a 10% chance of a check.</p>
+    </div>
+    <p class="weight-note">A query checked with probability 0.1 gets a weight of 10 when checked. A query always sent to the thinking model gets a weight of 1. This inverse weighting corrects for the fact that the router sees more feedback on hard questions.</p>
+    </div>
+  </section>
+  <section id="guarantee" class="guarantee wrap section-rule">
+    <p class="eyebrow">03 / The guarantee</p><h2>How much evidence is enough?</h2>
+    <p>For each candidate threshold, B-PAC tracks evidence against the claim that its risk exceeds ε. For independent, identically distributed queries, it tests thresholds from low to high. It stops at the first candidate whose evidence falls short of 1/α and uses the last passing threshold. If none pass, the threshold is zero.</p>
+    <div class="equation"><math display="block"><mi mathvariant="double-struck">P</mi><mo>(</mo><mo>∀</mo><mi>t</mi><mo>≥</mo><mn>1</mn><mo>,</mo><msub><mi>R</mi><mi>t</mi></msub><mo>(</mo><msub><mover><mi>u</mi><mo>^</mo></mover><mi>t</mi></msub><mo>)</mo><mo>≤</mo><mi>ε</mi><mo>)</mo><mo>≥</mo><mn>1</mn><mo>−</mo><mi>α</mi></math></div>
+    <p class="equation-caption">Theorem 4.2 · Independent, identically distributed queries</p>
+    <p>Under Theorem 4.2, one confidence statement covers every round. With ε = 0.08 and α = 0.10, the probability that the selected rules keep expected loss relative to the thinking model at or below 0.08 throughout the stream is at least 90%.</p>
+    <p>For changing streams, Theorem 5.1 uses a separate evidence cutoff for each threshold. It controls a weighted average of past conditional risks. The risk on the next query can still rise after a shift.</p>
+  </section>
+  <section id="results" class="results-section wrap section-rule">
+    <p class="eyebrow">04 / The evidence</p><h2>How much computation does B-PAC save?</h2>
+    <p>Compare empirical risk and token use on two benchmarks. The dashed line marks the risk limit.</p>
+    <div class="results-toolbar">
+    <div class="dataset-tabs" role="group" aria-label="Benchmark"><button aria-pressed="true">MATH</button><button aria-pressed="false">MMLU-Pro</button></div>
+    </div>
+    <div class="chart-panel">
+      <div class="chart-overline"><span id="benchmark">MATH · Table 1</span><span>ε = 0.08 · α = 0.10</span></div>
+      <div id="comparison" aria-live="polite"></div>
+    </div>
+    <p class="source-note">Token use is relative to always thinking. B-PAC values show the mean ± standard deviation.</p>
+    <div class="evidence-notes">
+      <article><p class="eyebrow">Table 1</p><h3>Risk and token use</h3><p id="reading"></p></article>
+      <article><p class="eyebrow">Figure 1 · Magpie + BBH</p><h3>18.99% thinking calls</h3><p>B-PAC used 58.63% of the baseline tokens on a stream of 4,379 Magpie queries and 100 randomly sampled BBH queries at ε = 0.08 and α = 0.10.</p></article>
+    </div>
+  </section>
+  <section class="resources wrap section-rule" id="resources">
+    <p class="eyebrow">05 / Read &amp; build</p><h2>Paper and resources</h2>
+    <p>The paper gives the betting rule, proofs for stationary and changing streams, and further experiments with different uncertainty scores.</p>
+    <div class="resource-links">
+      <a href="https://proceedings.mlr.press/v306/yu26bm.html"><span><strong>Published paper</strong><small>ICML 2026 · PMLR 306 · pp. 151560–151584</small></span><span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/ChengyaoYu1/B-PAC-Reasoning"><span><strong>Code</strong><small>B-PAC Reasoning · GitHub</small></span><span aria-hidden="true">↗</span></a>
+      <a href="https://openreview.net/forum?id=iMuMdWc7uC"><span><strong>OpenReview</strong><small>ICML 2026 submission and discussion</small></span><span aria-hidden="true">↗</span></a>
+      <a href="../pac_reasoning/"><span><strong>PAC Reasoning</strong><small>Offline calibration · NeurIPS 2026</small></span><span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+  <section class="citation wrap" id="cite">
+    <div class="citation-heading"><h2>Citation</h2><button id="copy">Copy BibTeX</button></div>
+    <pre id="bib">@inproceedings{pmlr-v306-yu26bm,
+  title = {Anytime Safe {PAC} Efficient Reasoning},
+  author = {Yu, Chengyao and Zeng, Hao and Zhu, Youxin and Huang, Jianguo and Zeng, Huajun and Jing, Bingyi},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
+  volume = {306}, pages = {151560--151584}, year = {2026},
+  publisher = {PMLR}, url = {https://proceedings.mlr.press/v306/yu26bm.html}
+}</pre><span id="copy-status" role="status"></span>
+  </section>
+</main>
+<footer class="wrap"><a class="wordmark" href="/#pub-yu-anytime-safe-2026">Hao Zeng <span aria-hidden="true">↗</span></a><p>B-PAC Reasoning · ICML 2026</p><a href="#">Back to top ↑</a></footer>
+</body></html>
