@@ -10,6 +10,7 @@ import {
   X,
   MapPin,
   GraduationCap,
+  Microscope,
   Award,
   Tag,
   Palette,
@@ -1210,9 +1211,11 @@ export default function App({ builtOn }: { builtOn: string }) {
     </div>
   );
 
+  const aboutHeadingClass = `flex items-center gap-2 text-sm font-semibold ${theme.textMuted} uppercase tracking-wider mb-4`;
   const prospectiveStudents = (
     <div className={`pt-6 border-t ${theme.border}`}>
-      <h3 className={`text-sm font-semibold ${theme.textMuted} uppercase tracking-wider mb-4`}>
+      <h3 className={aboutHeadingClass}>
+        <GraduationCap size={18} aria-hidden="true" className="shrink-0" />
         Prospective Students
       </h3>
       <p className={`max-w-3xl text-sm leading-relaxed ${mainText}`}>
@@ -1493,7 +1496,8 @@ export default function App({ builtOn }: { builtOn: string }) {
                   {prospectiveStudents}
 
                   <div className={`pt-6 border-t ${theme.border}`}>
-                    <h3 className={`text-sm font-semibold ${theme.textMuted} uppercase tracking-wider mb-4`}>
+                    <h3 className={aboutHeadingClass}>
+                      <Microscope size={18} aria-hidden="true" className="shrink-0" />
                       Research Interests
                     </h3>
                     <div className="space-y-2">
@@ -1503,7 +1507,7 @@ export default function App({ builtOn }: { builtOn: string }) {
                       </div>
                       <div className={`text-sm ${theme.textMuted}`}>
                         <span className={`font-semibold ${theme.text}`}>Interdisciplinary Research:</span>{' '}
-                        Large Language Models, Spatial Statistics, Econometrics, and Biostatistics
+                        Trustworthy AI Systems, Spatial Statistics, Econometrics, and Biostatistics
                       </div>
                     </div>
                   </div>
@@ -1604,7 +1608,8 @@ export default function App({ builtOn }: { builtOn: string }) {
 
                 {/* 研究兴趣标签 */}
                 <div className={`${useZineLayout ? 'basis-full' : ''} pt-6 border-t ${theme.border}`}>
-                  <h3 className={`text-sm font-semibold ${theme.textMuted} uppercase tracking-wider mb-4`}>
+                  <h3 className={aboutHeadingClass}>
+                    <Microscope size={18} aria-hidden="true" className="shrink-0" />
                     Research Interests
                   </h3>
                   <div className="space-y-2">
@@ -1614,7 +1619,7 @@ export default function App({ builtOn }: { builtOn: string }) {
                     </div>
                     <div className={`text-sm ${theme.textMuted}`}>
                       <span className={`font-semibold ${theme.text}`}>Interdisciplinary Research:</span>{' '}
-                      Large Language Models, Spatial Statistics, Econometrics, and Biostatistics
+                      Trustworthy AI Systems, Spatial Statistics, Econometrics, and Biostatistics
                     </div>
                   </div>
                 </div>
