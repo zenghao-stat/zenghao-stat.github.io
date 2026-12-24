@@ -10,7 +10,6 @@ import {
   X,
   MapPin,
   GraduationCap,
-  Microscope,
   Award,
   Tag,
   Palette,
@@ -1494,23 +1493,6 @@ export default function App({ builtOn }: { builtOn: string }) {
                   </div>
 
                   {prospectiveStudents}
-
-                  <div className={`pt-6 border-t ${theme.border}`}>
-                    <h3 className={aboutHeadingClass}>
-                      <Microscope size={18} aria-hidden="true" className="shrink-0" />
-                      Research Interests
-                    </h3>
-                    <div className="space-y-2">
-                      <div className={`text-sm ${theme.textMuted}`}>
-                        <span className={`font-semibold ${theme.text}`}>Statistical Machine Learning:</span>{' '}
-                        Model Free Predictive Inference, Conformal Prediction, Transfer Learning
-                      </div>
-                      <div className={`text-sm ${theme.textMuted}`}>
-                        <span className={`font-semibold ${theme.text}`}>Interdisciplinary Research:</span>{' '}
-                        Trustworthy AI Systems, Spatial Statistics, Econometrics, and Biostatistics
-                      </div>
-                    </div>
-                  </div>
                 </div>
               </div>
               <p className={`pointer-events-none absolute bottom-8 right-8 z-10 hidden max-w-md text-right text-sm italic leading-relaxed lg:block ${isPages ? theme.textMuted : isNightTheme ? 'text-[#F2E7D4]/35' : 'text-[#25231F]/35'}`}>
@@ -1605,24 +1587,6 @@ export default function App({ builtOn }: { builtOn: string }) {
                 </div>
 
                 {prospectiveStudents}
-
-                {/* 研究兴趣标签 */}
-                <div className={`${useZineLayout ? 'basis-full' : ''} pt-6 border-t ${theme.border}`}>
-                  <h3 className={aboutHeadingClass}>
-                    <Microscope size={18} aria-hidden="true" className="shrink-0" />
-                    Research Interests
-                  </h3>
-                  <div className="space-y-2">
-                    <div className={`text-sm ${theme.textMuted}`}>
-                      <span className={`font-semibold ${theme.text}`}>Statistical Machine Learning:</span>{' '}
-                      Model Free Predictive Inference, Conformal Prediction, Transfer Learning
-                    </div>
-                    <div className={`text-sm ${theme.textMuted}`}>
-                      <span className={`font-semibold ${theme.text}`}>Interdisciplinary Research:</span>{' '}
-                      Trustworthy AI Systems, Spatial Statistics, Econometrics, and Biostatistics
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
           </div>
