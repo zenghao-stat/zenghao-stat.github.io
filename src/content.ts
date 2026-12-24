@@ -16,6 +16,7 @@ export interface Profile {
   university: string;
   location: string;
   description: string;
+  prospectiveStudents: string;
   email: string;
   googleScholar: string;
   github: string;

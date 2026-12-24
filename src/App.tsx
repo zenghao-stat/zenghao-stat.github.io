@@ -1210,6 +1210,19 @@ export default function App({ builtOn }: { builtOn: string }) {
     </div>
   );
 
+  const prospectiveStudents = (
+    <div className={`pt-6 border-t ${theme.border}`}>
+      <h3 className={`text-sm font-semibold ${theme.textMuted} uppercase tracking-wider mb-4`}>
+        Prospective Students
+      </h3>
+      <p className={`max-w-3xl text-sm leading-relaxed ${mainText}`}>
+        {HAO_DATA.profile.prospectiveStudents.split('**').map((part, index) =>
+          index % 2 ? <strong key={index} className={`font-semibold ${theme.text}`}>{part}</strong> : part
+        )}
+      </p>
+    </div>
+  );
+
   return (
     <div data-theme={currentTheme} data-mode={isNightTheme ? 'dark' : 'light'} className={`min-h-screen ${theme.bg} ${theme.text} transition-colors duration-500`}>
       <style>{PUBLICATION_STYLES}</style>
@@ -1477,6 +1490,8 @@ export default function App({ builtOn }: { builtOn: string }) {
                     </a>
                   </div>
 
+                  {prospectiveStudents}
+
                   <div className={`pt-6 border-t ${theme.border}`}>
                     <h3 className={`text-sm font-semibold ${theme.textMuted} uppercase tracking-wider mb-4`}>
                       Research Interests
@@ -1584,6 +1599,8 @@ export default function App({ builtOn }: { builtOn: string }) {
                     <Mail size={16} /> Email
                   </a>
                 </div>
+
+                {prospectiveStudents}
 
                 {/* 研究兴趣标签 */}
                 <div className={`${useZineLayout ? 'basis-full' : ''} pt-6 border-t ${theme.border}`}>
