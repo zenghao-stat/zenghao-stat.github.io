@@ -1114,6 +1114,7 @@ export default function App({ builtOn }: { builtOn: string }) {
     return `${year}-${month}-${day}`;
   })();
 
+  const navLinkClass = `text-sm font-medium ${theme.textMuted} hover:${theme.text} transition-colors`;
   const filterTriggerClass = `px-2 min-[360px]:px-3 py-1.5 rounded-full text-xs transition-all border ${theme.border} ${theme.textMuted} ${theme.cardBg} hover:border-slate-400 inline-flex items-center gap-2`;
   const renderMobileFilter = <T extends string,>(
     name: 'type' | 'year', options: readonly T[], active: T | null,
@@ -1235,20 +1236,21 @@ export default function App({ builtOn }: { builtOn: string }) {
             </span>
           </a>
 
-          {/* 桌面导航 */}
-          <div className="section-links ml-auto hidden lg:flex items-center gap-4">
-            <div className="flex items-center gap-5 xl:gap-6">
+          {/* Blog 与栏目共用文字样式，窄屏仍保留在顶栏。 */}
+          <div className="order-last ml-1.5 flex items-center gap-5 lg:order-none lg:ml-auto xl:gap-6">
+            <div className="section-links hidden lg:contents">
               {navItems.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  className={`text-sm font-medium ${theme.textMuted} hover:${theme.text} transition-colors`}
-                >
+                <a key={item.label} href={item.href} className={navLinkClass}>
                   {item.label}
                 </a>
               ))}
             </div>
+            <a href={`${import.meta.env.BASE_URL}blog/list.html`} className={`${navLinkClass} max-lg:px-2 max-lg:py-2`}>
+              Blog
+            </a>
+          </div>
 
+          <div className="ml-4 hidden items-center gap-4 lg:flex">
             {/* 主题切换 */}
             <div
               className="relative"
@@ -1359,12 +1361,6 @@ export default function App({ builtOn }: { builtOn: string }) {
               {mobileMenuOpen ? <X /> : <Menu />}
             </button>
           </div>
-          <a
-            href={`${import.meta.env.BASE_URL}blog/list.html`}
-            className={`ml-1.5 shrink-0 rounded-full border px-2.5 py-1.5 text-xs font-semibold lg:ml-4 lg:px-4 lg:py-2 lg:text-sm ${theme.border} ${theme.cardBg} ${theme.text} hover:${theme.accent} transition-colors`}
-          >
-            Blog
-          </a>
         </div>
 
         {/* 移动端菜单 */}
