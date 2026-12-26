@@ -24,3 +24,8 @@ Thumbs.db
 # 日志文件
 *.log
 npm-debug.log*
+
+# 本地模拟存证包，禁止发布
+/dist-local-evidence/
+/blog-evidence/
+/blog-sources.json

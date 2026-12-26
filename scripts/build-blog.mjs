@@ -561,6 +561,9 @@ const parseBlogPost = async (fileName, renderer = md) => {
     excerpt,
     readTime: formatCharacterCount(countCharacters(bodyHtml.replace(/<math\b.*?<\/math>/gs, ''))),
     highlights,
+    source: raw,
+    sourceName: fileName,
+    draft: previewDrafts,
     permalink: `/blog/${id}.html`,
     bodyHtml,
   };
@@ -664,6 +667,10 @@ const main = async () => {
   const { posts: blogPosts, pages } = await renderJournal(files, parseBlogPost, escapeHtml, renderBlogPostTemplate);
   if (previewDrafts) return previewJournal(pages);
 
+  if (process.env.BLOG_SOURCE_MAP) {
+    await writeJson(process.env.BLOG_SOURCE_MAP, Object.fromEntries(blogPosts.map(p => [p.id, p.sourceName])));
+  }
+  for (const post of blogPosts) delete post.sourceName;
   await clearHtmlFiles(outputs.blog);
   await clearHtmlFiles(outputs.teachingAndSeminar);
 

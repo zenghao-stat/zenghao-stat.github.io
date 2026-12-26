@@ -1,0 +1,24 @@
+Blog 存证
+
+在仓库根目录运行 npm run blog:evidence。需要 Node 22 或更新版本、OpenSSL 3、zip 与 unzip。
+该命令会构建网站并为两篇现有文章及以后的正式文章生成测试包。测试证书有效期两天，
+仅用于本地验证。dist-local-evidence 不属于站点，不能作为第三方时间证明。
+
+正式发布前先在 GitHub 仓库设置中启用 Immutable releases，再将 Actions 仓库变量
+BLOG_EVIDENCE 设为 enabled。管理员可用 gh api repos/zenghao-stat/zenghao-stat.github.io/immutable-releases
+核对 enabled。普通 Actions 令牌没有管理读取权限。只有开启变量后才会创建 Release，
+发布后也会检查 immutable。若只开启变量，可能产生可变的 Release，并使存证任务报错。
+
+发布由 master 上的 Pages 部署触发。每篇文章独立编号，首次归档从 v1 开始。
+不在目录中但已有独立页面的旧文也会出现在公开的 Releases 中。草稿不参与。
+正文、元数据、生成图表或共用图表交互代码变化会产生新版本。更改共用交互代码可能使
+多篇带图文章一起升级。保持文章 id 不变，修改 id 会开启新的版本序列。
+
+部署成功后，任务比对线上文章及交互脚本，随后向 FreeTSA 发送摘要请求并验证返回的签名。
+时间戳仅证明内容当时已存在。metadata.json 的 checkedAt 是工作流观察时间，createdAt 和
+updatedAt 来自原稿。旧文不会倒签。下载 ZIP 后核对官方根证书指纹和受信任版本的 verify.sh，
+解压后运行 sh verify.sh。长期保存请另行备份 ZIP。时间以 response.tsr 内签名值为准。
+
+如果签发失败，在该次 Actions 的 blog-snapshot 过期前、线上仍为同一版本时重跑失败的任务。
+若已更新，保留原快照，勿以新页面替代旧页面。出现未完成草稿或未锁定的 Release 时，
+先人工检查该标签、目标提交、附件和仓库设置。流程不会自动删除、替换或覆盖既有版本。

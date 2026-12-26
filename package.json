@@ -6,6 +6,7 @@
   "scripts": {
     "postinstall": "node scripts/install-bin-wrappers.mjs",
     "blog:build": "node scripts/build-blog.mjs",
+    "blog:evidence": "BLOG_SOURCE_MAP=blog-sources.json npm run build && node scripts/evidence/archive.mjs local && node --test scripts/evidence/test.mjs",
     "blog:preview": "node scripts/build-blog.mjs --preview-drafts",
     "predev": "npm run blog:build",
     "dev": "vite",

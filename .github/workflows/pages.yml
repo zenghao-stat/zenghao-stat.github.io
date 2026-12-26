@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: ${{ vars.BLOG_EVIDENCE != 'enabled' }}
 
 jobs:
   build:
@@ -25,9 +25,24 @@ jobs:
           cache: 'npm'
       - run: npm install
       - run: npm run build
+        env:
+          BLOG_SOURCE_MAP: blog-sources.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+      - name: Keep the exact blog build for verification and retries
+        if: vars.BLOG_EVIDENCE == 'enabled' && github.ref == 'refs/heads/master'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: blog-snapshot
+          overwrite: true
+          if-no-files-found: error
+          path: |
+            dist/blog/
+            src/blog.json
+            blog-sources.json
 
   deploy:
     environment:
@@ -38,3 +53,32 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  evidence:
+    needs: deploy
+    if: vars.BLOG_EVIDENCE == 'enabled' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: blog-snapshot
+      - name: Check served pages, timestamp and publish proofs
+        env:
+          BLOG_EVIDENCE: ${{ vars.BLOG_EVIDENCE }}
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/evidence/archive.mjs publish
+      - name: Keep verified packages if release upload failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blog-proofs-${{ github.run_attempt }}
+          path: blog-evidence/*.zip
+          if-no-files-found: ignore

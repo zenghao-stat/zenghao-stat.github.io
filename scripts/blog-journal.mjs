@@ -1,3 +1,4 @@
+import { contentHash } from './evidence/content.mjs';
 import { readFile, readdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -224,13 +225,23 @@ export async function renderJournal(files, parse, escape, legacyPage) {
     if (post.id === 'list' || pages.has(post.permalink) || !/^[\w-]+$/.test(post.id)) {
       throw new Error(`博客路径无效或重复：${post.permalink}`);
     }
-    const page = unlisted.has(post.id) ? legacyPage(post, post.bodyHtml) : articlePage(post, escape, md);
+    let page = unlisted.has(post.id) ? legacyPage(post, post.bodyHtml) : articlePage(post, escape, md);
     if (page.includes('katex-error')) throw new Error(`${post.id} 的公式无法渲染`);
+    if (!post.draft) {
+      const hash = contentHash(post.source, page, await readFile(new URL('journal.js', assets), 'utf8'));
+      const history = `<details data-history="${post.id}" data-hash="${hash}" style="margin-top:2em;border-top:1px solid var(--line);padding-top:1em;color:var(--muted);font:0.94rem/1.7 var(--ui,sans-serif)">
+        <summary style="cursor:pointer">Publication history</summary>
+        <div aria-live="polite">See README.txt in the downloaded archive for verification steps.</div>
+      </details><script defer src="./assets/history.js"></script>`;
+      page = page.replace('</article>', () => history + '</article>');
+    }
+    delete post.source;
+    delete post.draft;
     pages.set(post.permalink, page);
   }
   pages.set('/blog/list.html', listPage(posts, escape));
   await loadMathAssets(pages);
-  for (const name of ['flight.webp', 'swallow.webp', 'journal.css', 'journal.js', 'newsreader.woff2', 'newsreader-italic.woff2', 'source-sans-3.woff2', 'Newsreader-OFL.txt', 'Source-Sans-3-OFL.txt']) {
+  for (const name of ['flight.webp', 'swallow.webp', 'journal.css', 'journal.js', 'history.js', 'newsreader.woff2', 'newsreader-italic.woff2', 'source-sans-3.woff2', 'Newsreader-OFL.txt', 'Source-Sans-3-OFL.txt']) {
     pages.set(`/blog/assets/${name}`, await readFile(new URL(name, assets)));
   }
   return { posts, pages };
