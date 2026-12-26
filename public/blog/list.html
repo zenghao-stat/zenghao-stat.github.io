@@ -7,8 +7,8 @@
   <link rel="icon" href="/favicon.svg">
   <link rel="preload" href="./assets/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 
-  <link rel="stylesheet" href="./assets/journal.css">
-  <script src="./assets/journal.js" defer></script>
+  <link rel="stylesheet" href="./assets/journal.css?v=2">
+  <script src="./assets/journal.js?v=2" defer></script>
 </head>
 <body id="top">
 <header class="masthead frame">
@@ -34,10 +34,12 @@
     <section class="contents" aria-labelledby="blog">
       <div class="list-title"><h1 id="blog">Blog</h1><span>Notes on Statistics &amp; AI</span></div>
       <article class="feature">
-        <div class="meta"><span class="feature-label">Cover story</span><details class="post-dates">
-    <summary>Last updated <time datetime="2026-12-26">Dec 26, 2026</time><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>
-    <span>Created <time datetime="2026-12-25">Dec 25, 2026</time></span>
-  </details></div>
+        <div class="meta"><span class="feature-label">Cover story</span><span class="post-dates">
+    <button type="button" disabled aria-live="polite" aria-atomic="true" aria-description="Switch between the creation date and the last update.">
+      <span>Last updated <time datetime="2026-12-26">Dec 26, 2026</time></span>
+      <span aria-hidden="true">Created <time datetime="2026-12-25">Dec 25, 2026</time></span>
+    </button>
+  </span></div>
         <h2><a href="/blog/pac-efficient-reasoning.html"><span><em>Predictive Inference</em> for</span> <span>Faster LLM Reasoning</span></a></h2>
         <p>Predictive inference uses predictions to make claims about outcomes we have yet to see. How can we decide when a language model can skip a long chain of reasoning? What if we keep revising that decision as new questions arrive?</p>
         <a class="read" href="/blog/pac-efficient-reasoning.html">Read the article <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>

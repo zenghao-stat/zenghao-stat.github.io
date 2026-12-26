@@ -22,10 +22,12 @@ function postDates({ createdAt, updatedAt }) {
   if (!updatedAt) return `<span class="post-dates">${stamp('Created', createdAt)}</span>`;
   const lastUpdate = stamp('Last updated', updatedAt);
   if (!createdAt) return `<span class="post-dates">${lastUpdate}</span>`;
-  return `<details class="post-dates">
-    <summary>${lastUpdate}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>
-    <span>${stamp('Created', createdAt)}</span>
-  </details>`;
+  return `<span class="post-dates">
+    <button type="button" disabled aria-live="polite" aria-atomic="true" aria-description="Switch between the creation date and the last update.">
+      <span>${lastUpdate}</span>
+      <span aria-hidden="true">${stamp('Created', createdAt)}</span>
+    </button>
+  </span>`;
 }
 
 const arrow = `<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>`;
@@ -43,8 +45,8 @@ const shell = (title, content, list = false) => `<!doctype html>
   <link rel="icon" href="/favicon.svg">
   <link rel="preload" href="./assets/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   ${content.includes('class="katex"') ? '<link rel="stylesheet" href="./assets/katex/katex.min.css">' : ''}
-  <link rel="stylesheet" href="./assets/journal.css">
-  <script src="./assets/journal.js" defer></script>
+  <link rel="stylesheet" href="./assets/journal.css?v=2">
+  <script src="./assets/journal.js?v=2" defer></script>
 </head>
 <body id="top">
 <header class="masthead frame">

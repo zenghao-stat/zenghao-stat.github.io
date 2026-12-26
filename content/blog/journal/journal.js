@@ -13,6 +13,15 @@ theme.addEventListener('click', () => {
   try { localStorage.setItem('blog-theme', document.documentElement.dataset.theme); } catch {}
 });
 
+for (const button of document.querySelectorAll('.post-dates button')) {
+  button.disabled = false;
+  button.addEventListener('click', () => {
+    for (const date of button.children) {
+      date.setAttribute('aria-hidden', String(date.getAttribute('aria-hidden') !== 'true'));
+    }
+  });
+}
+
 const chapters = [...document.querySelectorAll('.prose h2[id]')];
 if (chapters.length) {
   const toggle = document.getElementById('toggle-contents');
