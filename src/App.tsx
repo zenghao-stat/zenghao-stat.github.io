@@ -44,6 +44,12 @@ export const navItems = [
   { label: 'Awards', href: '#awards' },
 ];
 
+// 桌面导航与折叠菜单共用入口，独立博客页不计入首页的页内锚点。
+const navigationLinks = [
+  ...navItems,
+  { label: 'Blog', href: `${import.meta.env.BASE_URL}blog/list.html` },
+];
+
 const NEWS_ICONS = {
   publication: { icon: FileText, label: 'Paper news' },
   career: { icon: BriefcaseBusiness, label: 'Career update' },
@@ -1236,18 +1242,13 @@ export default function App({ builtOn }: { builtOn: string }) {
             </span>
           </a>
 
-          {/* Blog 与栏目共用文字样式，窄屏仍保留在顶栏。 */}
-          <div className="order-last ml-1.5 flex items-center gap-5 lg:order-none lg:ml-auto xl:gap-6">
-            <div className="section-links hidden lg:contents">
-              {navItems.map((item) => (
-                <a key={item.label} href={item.href} className={navLinkClass}>
-                  {item.label}
-                </a>
-              ))}
-            </div>
-            <a href={`${import.meta.env.BASE_URL}blog/list.html`} className={`${navLinkClass} max-lg:px-2 max-lg:py-2`}>
-              Blog
-            </a>
+          {/* 桌面导航 */}
+          <div className="section-links ml-auto hidden items-center gap-5 lg:flex xl:gap-6">
+            {navigationLinks.map((item) => (
+              <a key={item.label} href={item.href} className={navLinkClass}>
+                {item.label}
+              </a>
+            ))}
           </div>
 
           <div className="ml-4 hidden items-center gap-4 lg:flex">
@@ -1365,8 +1366,8 @@ export default function App({ builtOn }: { builtOn: string }) {
 
         {/* 移动端菜单 */}
         {mobileMenuOpen && (
-          <div className={`lg:hidden ${theme.bg} border-b ${theme.border} px-4 py-4 space-y-2`}>
-            {navItems.map((item) => (
+          <div className={`lg:hidden ${theme.bg} border-b ${theme.border} max-h-[calc(100dvh-4rem)] overflow-y-auto px-4 py-4 space-y-2`}>
+            {navigationLinks.map((item) => (
               <a
                 key={item.label}
                 href={item.href}
