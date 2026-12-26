@@ -41,6 +41,12 @@ npm run preview -- --host 0.0.0.0 --port 5173
 - 打开浏览器访问：`http://localhost:5173`
 - 特点：先构建 `dist/`，再以生产静态资源方式启动
 
+### 博客草稿预览
+
+在仓库根目录运行 `npm run blog:preview`，打开终端显示的本机地址，默认是 `http://127.0.0.1:5186/blog/list.html`。预览合并 `content/blog/drafts/` 下的草稿与 `content/blog/` 下的已有文章。封面、样式和交互文件放在 `content/blog/journal/`，由 `scripts/blog-journal.mjs` 生成刊式页面。修改内容后重启预览即可查看。
+
+预览仅监听本机地址，不写入 `public/`、`dist/` 或 `src/blog.json`。确认文章后，将文件移到 `content/blog/` 直属目录。正式构建只读取这里的 Markdown 文件，使用与预览一致的排版，自动生成 `public/blog/assets/` 下的图像、样式、脚本与字体。首页仅在顶部导航显示 Blog 按钮，指向 `/blog/list.html`。
+
 ## 自动同步区块（请勿手改）
 
 下面区块由脚本根据当前代码与数据自动生成，用于“用 git 检查新增功能”和“自动同步 README”：
@@ -64,7 +70,7 @@ npm run preview -- --host 0.0.0.0 --port 5173
 - content/profile.json：1 条
 - content/news.json：9 条
 - content/publications.json：33 条
-- src/blog.json：1 条
+- src/blog.json：2 条
 - content/research.json：5 个主题，31 篇论文说明
 - src/teaching.json：5 条
 - src/seminars.json：1 条
@@ -75,7 +81,7 @@ npm run preview -- --host 0.0.0.0 --port 5173
 ### 静态资源（public/）
 - public/images：3 个文件（例：hero, profile.jpeg, research）
 - public/papers：18 个文件（例：2024_Wan et al._Data‐driven estimation for multithreshold accelerated failure time model.pdf, 2025 - Zeng et al. - Robust Integrative Analysis via Quantile Regression with Homogeneity and Sparsity - Journal of Statistical Planning and Inference.pdf, 2405.15600.pdf, 2409.01236.pdf, 2501.18363.pdf, 2502.04037.pdf）
-- public/blog：2 个文件（例：harness-on-ai.html, list.html）
+- public/blog：4 个文件（例：assets, harness-on-ai.html, list.html, pac-efficient-reasoning.html）
 - public/teaching-and-seminar：7 个文件（例：2019-fall-advanced-econometrics-i.html, 2021-fall-advanced-probability-theory.html, 2021-spring-real-analysis.html, 2022-fall-probability-introduction.html, 2022-spring-real-analysis.html, 2024-07-18-ml-theory-study-group.html）
 
 ### 字段速查（从 src/content.ts 的 interface 提取）
@@ -87,6 +93,7 @@ npm run preview -- --host 0.0.0.0 --port 5173
 - university: string
 - location: string
 - description: string
+- prospectiveStudents: string
 - email: string
 - googleScholar: string
 - github: string
@@ -118,8 +125,8 @@ npm run preview -- --host 0.0.0.0 --port 5173
 #### BlogPost
 - id: string
 - title: string
-- createdAt: string
-- updatedAt: string
+- createdAt?: string
+- updatedAt?: string
 - topic?: string
 - tags?: string[]
 - readTime?: string
@@ -203,7 +210,7 @@ npm run preview -- --host 0.0.0.0 --port 5173
 ### 依赖（从 package.json 提取）
 
 - dependencies：gray-matter, lucide-react, markdown-it, react, react-dom
-- devDependencies：@types/react, @types/react-dom, tailwindcss, typescript, vite
+- devDependencies：@types/react, @types/react-dom, @vscode/markdown-it-katex, tailwindcss, typescript, vite
 
 <!-- TRAE:README:AUTO:END -->
 

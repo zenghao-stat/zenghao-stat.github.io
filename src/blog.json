@@ -1,5 +1,20 @@
 [
   {
+    "id": "pac-efficient-reasoning",
+    "title": "Predictive Inference for Faster LLM Reasoning",
+    "createdAt": "2026-12-25",
+    "updatedAt": "2026-12-26",
+    "topic": "Predictive Inference",
+    "tags": [
+      "Predictive Inference",
+      "Efficient Reasoning"
+    ],
+    "excerpt": "Predictive inference uses predictions to make claims about outcomes we have yet to see. How can we decide when a language model can skip a long chain of reasoning? What if we keep revising that decision as new questions arrive?",
+    "readTime": "28,122 chars",
+    "highlights": [],
+    "permalink": "/blog/pac-efficient-reasoning.html"
+  },
+  {
     "id": "harness-on-ai",
     "title": "A statistical Harness for AI: Keeping Models Inside a Safe Frame",
     "createdAt": "2026-03-31",

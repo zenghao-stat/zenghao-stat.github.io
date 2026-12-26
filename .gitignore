@@ -3,6 +3,8 @@ node_modules
 
 # 构建输出
 dist
+# 博客资源从 content/blog/journal 和已安装的 KaTeX 生成
+/public/blog/assets/
 
 # 本地环境文件
 .env

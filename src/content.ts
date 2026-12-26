@@ -67,8 +67,8 @@ export interface Teaching {
 export interface BlogPost {
   id: string;
   title: string;
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
   topic?: string;
   tags?: string[];
   readTime?: string;

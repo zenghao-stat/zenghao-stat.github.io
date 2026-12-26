@@ -44,7 +44,6 @@ export const navItems = [
   { label: 'Awards', href: '#awards' },
 ];
 
-const SHOW_BLOG_ENTRY = false;
 const NEWS_ICONS = {
   publication: { icon: FileText, label: 'Paper news' },
   career: { icon: BriefcaseBusiness, label: 'Career update' },
@@ -1106,8 +1105,6 @@ export default function App({ builtOn }: { builtOn: string }) {
     );
   };
 
-  const featuredBlogPost = SHOW_BLOG_ENTRY ? HAO_DATA.blog[0] : undefined;
-
   const todayKey = (() => {
     if (!interactive) return builtOn;
     const now = new Date();
@@ -1239,8 +1236,8 @@ export default function App({ builtOn }: { builtOn: string }) {
           </a>
 
           {/* 桌面导航 */}
-          <div className="section-links hidden lg:flex items-center gap-4">
-            <div className="flex items-center gap-6">
+          <div className="section-links ml-auto hidden lg:flex items-center gap-4">
+            <div className="flex items-center gap-5 xl:gap-6">
               {navItems.map((item) => (
                 <a
                   key={item.label}
@@ -1323,23 +1320,10 @@ export default function App({ builtOn }: { builtOn: string }) {
             >
               {isNightTheme ? <Sun size={18} /> : <Moon size={18} />}
             </button>
-
-            {featuredBlogPost && (
-              <>
-                <span className={`h-5 w-px border-l ${theme.border} opacity-70`} aria-hidden="true" />
-                <a
-                  href={`${import.meta.env.BASE_URL}blog/list.html`}
-                  className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold ${theme.border} ${theme.cardBg} ${theme.text} hover:${theme.accent} transition-colors`}
-                >
-                  Blog
-                  <ExternalLink size={14} />
-                </a>
-              </>
-            )}
           </div>
 
           {/* 移动端菜单按钮 */}
-          <div className="lg:hidden flex items-center gap-2">
+          <div className="ml-auto flex items-center min-[375px]:gap-2 max-[359px]:[&>button]:px-1 lg:hidden">
             <button
               onClick={cycleTheme}
               className={`p-2 ${theme.textMuted}`}
@@ -1374,16 +1358,13 @@ export default function App({ builtOn }: { builtOn: string }) {
             >
               {mobileMenuOpen ? <X /> : <Menu />}
             </button>
-            {featuredBlogPost && (
-              <a
-                href={`${import.meta.env.BASE_URL}blog/list.html`}
-                className={`ml-1 inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold ${theme.border} ${theme.cardBg} ${theme.text}`}
-              >
-                Blog
-                <ExternalLink size={12} />
-              </a>
-            )}
           </div>
+          <a
+            href={`${import.meta.env.BASE_URL}blog/list.html`}
+            className={`ml-1.5 shrink-0 rounded-full border px-2.5 py-1.5 text-xs font-semibold lg:ml-4 lg:px-4 lg:py-2 lg:text-sm ${theme.border} ${theme.cardBg} ${theme.text} hover:${theme.accent} transition-colors`}
+          >
+            Blog
+          </a>
         </div>
 
         {/* 移动端菜单 */}

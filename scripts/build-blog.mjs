@@ -4,10 +4,12 @@ import { fileURLToPath } from 'node:url';
 
 import matter from 'gray-matter';
 import MarkdownIt from 'markdown-it';
+import { previewJournal, renderJournal } from './blog-journal.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, '..');
+const previewDrafts = process.argv.includes('--preview-drafts');
 
 const dirs = {
   blog: path.join(projectRoot, 'content', 'blog'),
@@ -89,13 +91,6 @@ const deriveExcerpt = (html, maxLength = 180) => {
   if (plainText.length <= maxLength) return plainText;
   return `${plainText.slice(0, maxLength).trimEnd()}…`;
 };
-
-const sortByUpdatedThenCreated = (items) =>
-  items.sort((a, b) => {
-    const primary = (b.updatedAt ?? b.date).localeCompare(a.updatedAt ?? a.date);
-    if (primary !== 0) return primary;
-    return (b.createdAt ?? b.date).localeCompare(a.createdAt ?? a.date);
-  });
 
 const sortByDate = (items) => items.sort((a, b) => b.date.localeCompare(a.date));
 
@@ -466,51 +461,6 @@ ${tagsHtml}
 `;
 };
 
-const renderBlogListTemplate = (posts) => {
-  const cardsHtml = posts
-    .map(
-      (post) => `        <article class="post-card">
-          <div class="post-meta">
-            <span>Created ${escapeHtml(post.createdAt)}</span>
-            <span>Updated ${escapeHtml(post.updatedAt)}</span>
-            <span>${escapeHtml(post.readTime)}</span>
-          </div>
-          <h2><a href="./${escapeHtml(post.id)}.html">${escapeHtml(post.title)}</a></h2>
-          <p class="post-excerpt">${escapeHtml(post.excerpt)}</p>
-          <div class="post-tags">
-            ${post.tags.map((tag) => `<span class="tag-chip">${escapeHtml(tag)}</span>`).join('\n            ')}
-          </div>
-        </article>`
-    )
-    .join('\n');
-
-  return `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Blog — Hao Zeng</title>
-    <style>
-${renderShellStyles()}
-    </style>
-  </head>
-  <body>
-    <div class="shell">
-      <a class="back" href="../">← Back to home</a>
-      <section class="hero">
-        <div class="eyebrow">Blog</div>
-        <h1>Notes on AI, statistics, and reliable systems</h1>
-        <p class="lede">Posts are listed in reverse chronological order by update time, then by create time. Each note can carry tags, create and update dates, and an automatic character-based read size.</p>
-      </section>
-      <section class="list">
-${cardsHtml}
-      </section>
-    </div>
-  </body>
-</html>
-`;
-};
-
 const renderAcademicDetailTemplate = (entry, bodyHtml) => {
   const tagsHtml = entry.tags.length
     ? `
@@ -580,19 +530,25 @@ ${tagsHtml}
 `;
 };
 
-const parseBlogPost = async (fileName) => {
+const parseBlogPost = async (fileName, renderer = md) => {
   const filePath = path.join(dirs.blog, fileName);
   const raw = await fs.readFile(filePath, 'utf8');
   const parsed = matter(raw);
   const id = ensureOptionalString(parsed.data.id) || path.basename(fileName, path.extname(fileName));
   const title = ensureString(parsed.data.title, 'title', fileName);
-  const createdAt = ensureDateString(parsed.data.createdAt, 'createdAt', fileName);
-  const updatedAt = ensureDateString(parsed.data.updatedAt ?? parsed.data.createdAt, 'updatedAt', fileName);
+  const readDate = (field) => {
+    const value = parsed.data[field];
+    if (value == null || (typeof value === 'string' && !value.trim())) return undefined;
+    return ensureDateString(value, field, fileName);
+  };
+  const createdAt = readDate('createdAt');
+  const updatedAt = readDate('updatedAt');
+  if (!createdAt && !updatedAt) throw new Error(`${fileName} 缺少 createdAt 或 updatedAt`);
   const topic = ensureOptionalString(parsed.data.topic);
   const tags = ensureStringArray(parsed.data.tags);
   const highlights = ensureStringArray(parsed.data.highlights);
   const body = parsed.content.trim();
-  const bodyHtml = md.render(body);
+  const bodyHtml = renderer.render(body);
   const excerpt = ensureOptionalString(parsed.data.excerpt) || deriveExcerpt(bodyHtml);
 
   return {
@@ -603,7 +559,7 @@ const parseBlogPost = async (fileName) => {
     topic,
     tags,
     excerpt,
-    readTime: formatCharacterCount(countCharacters(bodyHtml)),
+    readTime: formatCharacterCount(countCharacters(bodyHtml.replace(/<math\b.*?<\/math>/gs, ''))),
     highlights,
     permalink: `/blog/${id}.html`,
     bodyHtml,
@@ -697,20 +653,29 @@ const parseTalkEntry = async (fileName) => {
 const writeJson = (filePath, data) => fs.writeFile(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
 
 const main = async () => {
+  const files = await listMarkdownFiles(dirs.blog);
+  if (previewDrafts) {
+    const drafts = await listMarkdownFiles(path.join(dirs.blog, 'drafts')).catch(error => {
+      if (error.code === 'ENOENT') return [];
+      throw error;
+    });
+    files.push(...drafts.map(name => path.join('drafts', name)));
+  }
+  const { posts: blogPosts, pages } = await renderJournal(files, parseBlogPost, escapeHtml, renderBlogPostTemplate);
+  if (previewDrafts) return previewJournal(pages);
+
   await clearHtmlFiles(outputs.blog);
   await clearHtmlFiles(outputs.teachingAndSeminar);
 
-  const blogPosts = sortByUpdatedThenCreated(await Promise.all((await listMarkdownFiles(dirs.blog)).map(parseBlogPost)));
   const teachingEntries = sortByDate(await Promise.all((await listMarkdownFiles(dirs.teaching)).map((fileName) => parseAcademicEntry(fileName, 'Teaching'))));
   const seminarEntries = sortByDate(await Promise.all((await listMarkdownFiles(dirs.seminars)).map((fileName) => parseAcademicEntry(fileName, 'Seminar'))));
   const talkEntries = sortByDate(await Promise.all((await listMarkdownFiles(dirs.talks)).map(parseTalkEntry)));
 
-  await Promise.all(
-    blogPosts.map((post) =>
-      fs.writeFile(path.join(outputs.blog, `${post.id}.html`), renderBlogPostTemplate(post, post.bodyHtml), 'utf8')
-    )
-  );
-  await fs.writeFile(path.join(outputs.blog, 'list.html'), renderBlogListTemplate(blogPosts), 'utf8');
+  await Promise.all(Array.from(pages, async ([url, content]) => {
+    const file = path.join(outputs.blog, url.slice('/blog/'.length));
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, content);
+  }));
 
   const academicEntries = [...teachingEntries, ...seminarEntries];
   await Promise.all(
