@@ -1,7 +1,7 @@
 ---
 title: "Predictive Inference for Faster LLM Reasoning"
 createdAt: 2026-12-25
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 topic: Predictive Inference
 excerpt: "Predictive inference uses predictions to make claims about outcomes we have yet to see. How can we decide when a language model can skip a long chain of reasoning? What if we keep revising that decision as new questions arrive?"
 tags:
@@ -360,25 +360,28 @@ The [order of limits](https://arxiv.org/html/2606.29203v1#S3.SS1) matters. First
 
 Look at the blue curve with 10% review and 1,000 scores per task. The Gaussian model predicts **2.60 wrong picks per 100,000 tasks**. Suppose we want to promise at most three, even if we got the prior wrong. Could we do that with 95% confidence after checking only 100 past tasks?
 
-The *prediction* is the candidate with the higher sample mean. Let $G_T$ be the absolute difference between the two sample means. Keep the prediction when $G_T>c$ and ask a reference for the answer otherwise. This is [the same routing rule as before](#eq-5), with $U=-G_T$ and $u=-c$.
+What counts as one example in [Equation (4)](#eq-4)? Take one task, run the sampling rule for $T$ scores, and call the record of arms and scores $X$. The label $Y=a^\star$ is the arm with the higher **true** mean. Our prediction $\tilde f(X)$ is the arm with the higher **sample** mean.
 
-Let $L$ be the loss we would incur by using the prediction in place of the reference. The risk on a fresh task is
+Let $G_T$ be the absolute gap between the sample means. Keep the prediction when $G_T>c$. Otherwise we abstain and let the reference decide. This is [Equation (5)](#eq-5) with $U=-G_T$ and $u=-c$. Suppose for now that the reference always returns $Y$. Then the only way to lose is to keep a wrong prediction. Substituting into [Equation (6)](#eq-6) gives
 
 $$
-R_T(c)=\mathbb{E}\bigl[L\,\mathbf{1}\{G_T>c\}\bigr].
+\begin{aligned}
+R_T(c)&=\Pr\{\tilde f(X)\ne Y,\ G_T>c\}\\
+      &=E_T(c).
+\end{aligned}
 $$
 
-If the reference always identifies the better arm and we count a wrong pick as one, $R_T(c)$ equals the undetected error $E_T$ in [Equation (11)](#eq-11). **Each point on the blue curve gives this inner risk.** Every task counts, including the ones we send for review.
+This is the undetected error in [Equation (11)](#eq-11) for cutoff $c$. **Each point on the blue curve gives this inner risk under the assumed prior.** For deployment we need the same probability under the actual mix of tasks, including the noise in fresh scores. The two numbers can differ if the prior is wrong.
 
 For an LLM, a grader may prefer a fluent but wrong answer. To recover our [original loss](#eq-6), we have to check whether the slow model was right and the proposed answer was wrong. A large gap alone cannot tell us that.
 
-Now fix the scorer and $T$. Use a sample $D$ of $n$ independent tasks from the same population as future requests to choose a cutoff $\hat c_D$. [PAC Reasoning](https://arxiv.org/html/2510.09133v4#S2.SS1) adds an outer probability over these calibration samples.
+Fix the scorer, the sampling rule and $T$. Draw $n$ independent tasks from the deployment population and use their records and labels $D=\{(X_j,Y_j)\}_{j=1}^n$ to choose $\hat c_D$. Freeze that cutoff for all future tasks. The [PAC Reasoning](https://arxiv.org/html/2510.09133v4#S2.SS1) guarantee in [Equation (4)](#eq-4) now reads
 
 $$
 \Pr\nolimits_D\{R_T(\hat c_D)\leq\varepsilon\}\geq 1-\alpha.
 $$
 
-**Increasing $T$ improves the comparison within a task. Increasing $n$ gives us more evidence about the rule across tasks.** A thousand scores on one question still give us just one question for calibration.
+Imagine repeating the whole calibration 100 times. We want at least 95 of those runs **on average** to give us a rule whose long-run error is at most three in 100,000. A thousand scores on one question still give us just one question for calibration.
 
 For the next calculation, suppose we know the true winner on each past task. Let the prior suggest a single cutoff **before** we see those tasks. Count a loss each time the rule chooses the wrong arm without deferring. We can now apply the [same binomial check as in Figure 3](#false-approval).
 
@@ -390,17 +393,54 @@ There is a price. Even if the Gaussian model is exactly right, at $n=100{,}000$ 
 
 ### What if the review budget is the promise?
 
-Huang, Hou and Tan fix how often we can abstain and minimize wrong picks. We can keep their choice of constraint when the prior is unknown. Define $A_T(c)=\Pr\{G_T\leq c\}$, the share of future tasks sent for review. A PAC version of **that** promise would be
+Huang, Hou and Tan ask how few wrong picks we can make with a fixed review budget. To compare the two problems, fix $T$ and the sampling rule, and vary only the cutoff. Write $A_T(c)=\Pr\{G_T\leq c\}$ for the review rate and $E_T(c)$ for the chance of a wrong pick without review.
+
+**BAI with a known prior.** We know how tasks are distributed, so we can choose a single cutoff $c$ before any scores arrive.
 
 $$
-\Pr\nolimits_D\{A_T(\hat c_D)\leq\beta\}\geq 1-\alpha.
+\begin{aligned}
+\min_{c}\quad & E_T(c)\\
+\text{s.t.}\quad & A_T(c)\leq\beta.
+\end{aligned}
 $$
+
+**PAC BAI with an unknown prior.** We now choose a rule $\hat c$ that maps a calibration sample $D$ to a cutoff $\hat c_D$. One PAC version of the problem is
+
+$$
+\begin{aligned}
+\min_{\hat c}\quad & \mathbb{E}_D\bigl[E_T(\hat c_D)\bigr]\\
+\text{s.t.}\quad & \Pr\nolimits_D\{A_T(\hat c_D)\leq\beta\}\geq 1-\alpha.
+\end{aligned}
+$$
+
+The objective averages wrong picks across calibration runs. The constraint must hold for every allowed task distribution. It is [Equation (4)](#eq-4) with a loss of one for **every abstention** and a tolerance of $\beta$. With $\beta=10\%$ and $\alpha=5\%$, at most 5% of calibration runs may give us a rule that sends more than 10% of future tasks for review.
 
 Remember the [99 trips to the station](#timetable)? Take 99 independent tasks from the same population and sort their observed gaps from smallest to largest. Suppose the gaps have a continuous distribution. Using the tenth gap as the cutoff gives 10% review on average, yet **46.4%** of calibration samples would put us over budget. Using the fifth gap brings that chance down to **2.5%**. We can do this without ever learning which arm was better.
 
-The two promises pull the cutoff in opposite directions. Raise it and we make fewer wrong picks but send more work for review. Lower it and we save reviews but risk more mistakes.
+For continuous gaps we can do this within the family of rules that use a fixed rank. On any calibration sample, raising the rank can only turn recommendations into abstentions. No new wrong pick can appear. So we choose the largest rank $k$ for which
 
-If we need both promises, we can check a fixed candidate on fresh tasks with a 97.5% upper bound for each rate. Together they give at least 95% confidence. If either check fails, we have yet to establish that the candidate meets both limits. And before claiming a speedup, we still have to count the cost of collecting all $T$ scores.
+$$
+\Pr\{\mathrm{Binomial}(n,\beta)<k\}\leq\alpha.
+$$
+
+Why this tail? The $k$th gap exceeds the population’s $\beta$ quantile exactly when fewer than $k$ calibration gaps fall at or below it. With 99 tasks and a 10% budget, the sixth gap misses the budget 6.1% of the time. The fifth is the largest rank that passes at 95% confidence. This choice needs no winner labels. It gives us no numerical upper bound on wrong picks.
+
+### Can we promise both?
+
+Suppose the fifth gap is too small to rule out frequent mistakes. Raising the cutoff helps with errors but puts the review budget at risk. We need **one cutoff** that meets both limits in the same calibration run. For the ideal reference, the joint target is
+
+$$
+\Pr_D\!\left\{
+\begin{aligned}
+E_T(\hat c_D)&\leq\varepsilon,\\
+A_T(\hat c_D)&\leq\beta
+\end{aligned}
+\right\}\geq 1-\alpha.
+$$
+
+For example, choose a candidate on one sample and check it on fresh labeled tasks. Count wrong picks and abstentions separately, using all the tasks as the denominator each time. Require a 97.5% upper bound for each rate to pass its own limit. By the union bound, the chance of approving a rule that breaks either limit is at most 5%.
+
+That check can return **no certified rule**. It controls false approval. To guarantee the joint target above for a procedure that always returns a rule, we also need a way to meet both limits when the check fails. Sending everything for review costs 100% of tasks. If no cutoff meets both limits at this $T$, more calibration data cannot fix that. We may need more scores per task, and those scores count toward the cost of reasoning.
 
 ## Beyond two models
 
